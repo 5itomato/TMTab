@@ -1,0 +1,75 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+build/
+.next/
+.astro/
+target/
+__pycache__/
+*.pyc
+.venv/
+venv/
+coverage/
+*.tsbuildinfo
+.eslintcache
+*.local
+
+# Tests and test artifacts
+tests/
+test/
+__tests__/
+*.test.*
+*.spec.*
+test-results/
+playwright-report/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.token
+
+# Private settings and local tooling
+.claude/
+.codex/
+.superpowers/
+.tools/
+artifacts/
+release/
+
+# Temporary files and editor backups
+tmp/
+temp/
+*.tmp
+*.bak
+*.old
+*~

@@ -1,0 +1,87 @@
+import { boundedNumber as bounded } from '@/shared/utils/bounded-number'
+import { asRecord } from '../utils/as-record'
+export { asRecord } from '../utils/as-record'
+import { DEFAULT_ACTIVE_SETTINGS as DEFAULT_SETTINGS } from '../constants/defaults'
+import { BACKGROUND_APPEARANCE_LIMITS } from '../constants/appearance'
+import { DEFAULT_THEME_STYLE } from '../constants/theme-styles'
+import type { ActiveSettings } from '../types/settings'
+import { normalizeFontFamilyList } from '../utils/font-family'
+import { appearanceNumber, normalizeAppearance } from './appearance-model'
+import { normalizeColorScheme } from './color-scheme'
+import { normalizeWorkspaceLayout } from '@/features/workspace/registry'
+import {
+  BUILTIN_SEARCH_ENGINE_IDS,
+  normalizeCustomSearchEngines,
+} from '@/features/search/services/custom-search-engines'
+
+function choice<T extends string>(value: unknown, choices: readonly T[], fallback: T): T {
+  return typeof value === 'string' && (choices as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback
+}
+
+function color(value: unknown, fallback: string): string {
+  return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? value : fallback
+}
+
+const LEGACY_DIRECTIONS: Record<string, number> = {
+  'to top': 0,
+  'to top right': 45,
+  'to right': 90,
+  'to bottom right': 135,
+  'to bottom': 180,
+  'to bottom left': 225,
+  'to left': 270,
+  'to top left': 315,
+}
+
+export function isAssetId(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z0-9_-]{1,180}$/i.test(value)
+}
+
+export function normalizeBaseSettings(value: unknown): ActiveSettings {
+  const settings = asRecord(value)
+  const background = asRecord(settings.background)
+  const defaults = DEFAULT_SETTINGS.background
+  const direction =
+    typeof background.gradientDirection === 'string'
+      ? LEGACY_DIRECTIONS[background.gradientDirection]
+      : background.gradientDirection
+  const customSearchEngines = normalizeCustomSearchEngines(settings.customSearchEngines)
+  return {
+    schemaVersion: 1,
+    workspaceLayout: normalizeWorkspaceLayout(settings.workspaceLayout),
+    themeStyle: DEFAULT_THEME_STYLE,
+    theme: choice(settings.theme, ['auto', 'light', 'dark'], DEFAULT_SETTINGS.theme),
+    colorScheme: normalizeColorScheme(settings.colorScheme),
+    uiFontFamily: normalizeFontFamilyList(settings.uiFontFamily),
+    clockFontFamily: normalizeFontFamilyList(settings.clockFontFamily),
+    showClock: typeof settings.showClock === 'boolean' ? settings.showClock : true,
+    showDate: typeof settings.showDate === 'boolean' ? settings.showDate : true,
+    showSearch: typeof settings.showSearch === 'boolean' ? settings.showSearch : true,
+    showQuickLinks: typeof settings.showQuickLinks === 'boolean' ? settings.showQuickLinks : true,
+    clockFormat: choice(settings.clockFormat, ['12h', '24h'], '24h'),
+    dateFormat: choice(settings.dateFormat, ['full', 'short', 'iso'], 'full'),
+    searchEngine:
+      customSearchEngines.find((engine) => engine.id === settings.searchEngine)?.id ??
+      choice(settings.searchEngine, BUILTIN_SEARCH_ENGINE_IDS, 'google'),
+    customSearchEngines,
+    ...normalizeAppearance(settings.searchAppearance, settings.shortcutAppearance),
+    background: {
+      mode: choice(background.mode, ['builtin', 'image', 'solid', 'gradient'], defaults.mode),
+      builtinId: choice(background.builtinId, ['mist', 'mountains', 'forest'], 'mist'),
+      ...(isAssetId(background.assetId) ? { assetId: background.assetId } : {}),
+      solidColor: color(background.solidColor, defaults.solidColor),
+      gradientFrom: color(background.gradientFrom, defaults.gradientFrom),
+      gradientTo: color(background.gradientTo, defaults.gradientTo),
+      gradientDirection: bounded(direction, 0, 360, defaults.gradientDirection),
+      blur: bounded(background.blur, 0, 20, defaults.blur),
+      brightness: bounded(background.brightness, 0.2, 1, defaults.brightness),
+      maskOpacity: appearanceNumber(
+        background.maskOpacity,
+        BACKGROUND_APPEARANCE_LIMITS.maskOpacity,
+        defaults.maskOpacity,
+      ),
+    },
+  }
+}

@@ -1,0 +1,31 @@
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.header-actions .settings-trigger:focus-visible {
+  outline-color: var(--focus);
+  outline-offset: 3px;
+}
+
+.quick-access-dialog {
+  width: min(560px, calc(100vw - 40px));
+}
+
+@media (max-width: 640px) {
+  .header-actions {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .header-actions .settings-trigger {
+    width: 44px;
+    padding: 0;
+  }
+  .header-actions .settings-trigger > span {
+    display: none;
+  }
+}

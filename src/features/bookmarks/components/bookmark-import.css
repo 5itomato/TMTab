@@ -1,0 +1,347 @@
+.bookmark-import-section > .field-hint {
+  margin: 0 0 12px;
+}
+
+.bookmark-import-section .bookmark-import-notice {
+  color: var(--muted);
+  font-size: var(--ui-type-caption);
+}
+
+.bookmark-import-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.bookmark-import-actions .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+}
+
+.bookmark-import-actions .text-button {
+  min-height: 44px;
+}
+
+.bookmark-import-section .bookmark-import-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: var(--ui-type-caption);
+  line-height: 1.43;
+}
+
+.bookmark-import-section .bookmark-import-message svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.modal.bookmark-import-dialog {
+  width: min(640px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  overflow: hidden;
+}
+
+.bookmark-import-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.bookmark-import-dialog .modal-heading {
+  flex: 0 0 auto;
+  padding: 20px 24px;
+}
+
+.bookmark-import-dialog .modal-heading h2 {
+  font-size: var(--ui-type-body);
+}
+
+.bookmark-import-dialog .modal-heading p {
+  overflow-wrap: anywhere;
+}
+
+.bookmark-import-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow-y: auto;
+}
+
+.bookmark-import-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex: 0 0 auto;
+}
+
+.bookmark-select-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--control-ink);
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bookmark-select-all input,
+.bookmark-import-label input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  accent-color: var(--accent);
+}
+
+.bookmark-import-count {
+  color: var(--muted);
+  font-size: var(--ui-type-fine);
+}
+
+.bookmark-import-filter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-raised);
+  color: var(--muted);
+}
+
+.bookmark-import-filter:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.bookmark-import-filter input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--control-ink);
+  font: inherit;
+  font-size: var(--ui-type-caption);
+}
+
+.bookmark-import-filter input:focus-visible {
+  outline: none;
+}
+
+.bookmark-import-filter input::placeholder {
+  color: var(--muted);
+}
+
+.bookmark-import-filter input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.bookmark-import-list {
+  flex: 1 1 auto;
+  min-height: 120px;
+  max-height: min(42dvh, 360px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-raised);
+  list-style: none;
+  scroll-padding-block: 8px;
+}
+
+.bookmark-import-row + .bookmark-import-row {
+  border-top: 1px solid var(--ui-border);
+}
+
+.bookmark-import-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.bookmark-import-label input {
+  margin-top: 3px;
+}
+
+.bookmark-import-row.is-duplicate .bookmark-import-label {
+  cursor: default;
+  opacity: 0.62;
+}
+
+.bookmark-import-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: var(--muted);
+}
+
+.bookmark-import-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bookmark-import-title,
+.bookmark-import-url,
+.bookmark-import-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-import-title {
+  color: var(--control-ink);
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+}
+
+.bookmark-import-url {
+  color: var(--muted);
+  font-size: var(--ui-type-fine);
+}
+
+.bookmark-import-path {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.bookmark-import-badge {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bookmark-import-target {
+  display: grid;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.bookmark-import-target label {
+  color: var(--control-ink);
+  font-size: var(--ui-type-caption);
+  font-weight: 600;
+}
+
+.bookmark-import-target select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-raised);
+  color: var(--control-ink);
+  font: inherit;
+}
+
+.bookmark-import-target .field-hint {
+  margin: 0;
+  font-size: var(--ui-type-fine);
+}
+
+.bookmark-import-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--ui-type-fine);
+  line-height: 1.43;
+}
+
+.bookmark-import-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.bookmark-import-state p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.bookmark-import-state svg {
+  color: var(--muted);
+}
+
+.bookmark-import-error {
+  margin: 0;
+}
+
+.bookmark-import-result {
+  margin: 0;
+  color: var(--accent);
+  font-size: var(--ui-type-caption);
+  line-height: 1.43;
+}
+
+.bookmark-import-footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-surface-soft);
+}
+
+.bookmark-import-footer .button {
+  min-height: 44px;
+}
+
+@media (max-width: 520px) {
+  .bookmark-import-dialog .modal-heading,
+  .bookmark-import-body,
+  .bookmark-import-footer {
+    padding-inline: 18px;
+  }
+
+  .bookmark-import-list {
+    max-height: 38dvh;
+  }
+
+  .bookmark-import-footer .button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .bookmark-import-dialog .modal-heading,
+  .bookmark-import-body,
+  .bookmark-import-footer {
+    padding-inline: 14px;
+  }
+
+  .bookmark-import-footer {
+    flex-wrap: wrap;
+  }
+
+  .bookmark-import-footer .button {
+    flex: 1 1 100%;
+  }
+}

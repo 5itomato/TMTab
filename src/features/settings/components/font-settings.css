@@ -1,0 +1,123 @@
+.font-settings {
+  min-width: 0;
+  font-family: var(--font-ui);
+}
+.font-choice {
+  min-width: 0;
+}
+.font-choice + .font-choice {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ui-border);
+}
+.font-choice-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+  font-size: 17px;
+  line-height: 1.24;
+}
+.font-choice-heading > label {
+  font-weight: 600;
+}
+.font-reset-button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 14px;
+  line-height: 1.43;
+  text-underline-offset: 3px;
+}
+.font-reset-button:hover:enabled {
+  text-decoration: underline;
+}
+.font-reset-button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.58;
+}
+.font-name-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-surface-raised);
+  color: var(--control-ink);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.47;
+  text-overflow: ellipsis;
+}
+.font-name-input:hover {
+  border-color: var(--focus);
+}
+.font-name-input::placeholder {
+  color: var(--muted);
+}
+.font-choice-description {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.43;
+}
+.font-preview-ui,
+.font-preview-clock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+  min-height: 64px;
+  margin-top: 16px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+  color: var(--control-ink);
+}
+.font-preview-ui {
+  font-size: 21px;
+  line-height: 1.47;
+}
+.font-preview-latin {
+  color: var(--muted);
+  font-size: 17px;
+}
+.font-preview-clock {
+  font-size: clamp(34px, 7vw, 48px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.font-preview-period {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.font-feedback {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-left: 2px solid var(--danger);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface-soft);
+  color: var(--danger);
+  font-size: 14px;
+  line-height: 1.47;
+  overflow-wrap: anywhere;
+}
+.font-feedback p {
+  margin: 0;
+}
+.font-feedback .text-button {
+  margin-left: 0;
+}
+.font-local-note {
+  margin-top: 24px;
+}

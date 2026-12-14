@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "TMTab",
+  "version": "1.2.0",
+  "description": "在风景中开启新一页。搜索、常用网站与个性背景，外观可随 Chrome 同步。",
+  "minimum_chrome_version": "120",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": ["storage", "history", "favicon"],
+  "optional_permissions": ["bookmarks"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none';"
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

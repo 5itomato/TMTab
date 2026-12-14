@@ -1,0 +1,275 @@
+.layout-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.layout-management-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.layout-management-heading h3 {
+  margin: 0;
+}
+.layout-management-heading span {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.layout-settings > select,
+.layout-position select,
+.layout-format select {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--control-ink);
+  background: var(--ui-surface-raised);
+  padding: 8px;
+}
+.layout-save-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.layout-actions,
+.layout-reorder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.layout-config-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.layout-widget-config {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+.layout-position {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.layout-position label,
+.layout-format {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.layout-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  gap: 8px 12px;
+  align-items: center;
+}
+.layout-range > label {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--ink);
+}
+.layout-range > input {
+  width: 100%;
+  min-width: 0;
+}
+.layout-number {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.layout-number input {
+  width: 62px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-radius-sm);
+  color: var(--control-ink);
+  background: var(--ui-surface-raised);
+  padding: 6px;
+}
+.layout-configuration-dialog,
+.layout-removal-dialog {
+  width: min(520px, calc(100vw - 24px));
+  max-height: min(760px, calc(100dvh - 24px));
+}
+.layout-configuration-scroll {
+  padding: 4px 24px 24px;
+  overflow: hidden auto;
+  min-height: 0;
+}
+.layout-confirmation {
+  padding: 0 24px 24px;
+  overflow: hidden auto;
+}
+:root[data-layout-adjusting] .main-content {
+  padding-bottom: 12px;
+}
+:root[data-layout-adjusting] .home-stage {
+  flex: 0 1 min(760px, 100%);
+  height: min(760px, 100%);
+  max-height: 100%;
+  padding: 20px 28px 16px;
+  gap: 12px;
+}
+:root[data-layout-adjusting] .hero-content,
+:root[data-layout-adjusting] .home-workspace,
+:root[data-layout-adjusting] .home-hero {
+  display: flex !important;
+}
+:root[data-layout-adjusting] .home-hero,
+:root[data-layout-adjusting] .home-workspace {
+  /* Split only the space remaining after the actual header and adjustment bar. */
+  min-height: 0;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface-soft) 32%, transparent);
+}
+:root[data-layout-adjusting] .home-hero {
+  flex: 0 1 auto;
+  max-height: 62%;
+}
+:root[data-layout-adjusting] .home-workspace {
+  flex: 1 1 0;
+}
+:root[data-layout-adjusting] .hero-content {
+  --hero-gap: 10px;
+  gap: var(--hero-gap);
+  min-height: 0;
+  padding-block: 4px;
+}
+:root[data-layout-adjusting] .widgets-layout {
+  border-top: 0;
+  padding-top: 4px;
+}
+:root[data-layout-adjusting] .workspace-widget {
+  padding-top: 48px;
+  border-radius: 14px;
+  outline: 1px dashed transparent;
+  outline-offset: 2px;
+}
+:root[data-layout-adjusting] .workspace-widget:hover {
+  outline-color: color-mix(in srgb, var(--focus) 45%, transparent);
+}
+.layout-widget-toolbar {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  z-index: 8;
+}
+.layout-widget-toolbar > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--glass-panel);
+  color: var(--control-ink);
+  box-shadow: var(--ui-shadow-sm);
+  backdrop-filter: blur(12px);
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.layout-widget-toolbar > button:hover:not(:disabled) {
+  border-color: var(--focus);
+  color: var(--accent);
+  background: var(--selected);
+}
+.layout-drag-handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.layout-drag-handle:active {
+  cursor: grabbing;
+}
+[data-layout-dragging] {
+  outline: 2px dashed var(--focus) !important;
+  outline-offset: -2px;
+}
+[data-layout-drop] {
+  box-shadow: inset 0 3px 0 var(--focus);
+}
+[data-layout-drop='after'] {
+  box-shadow: inset 0 -3px 0 var(--focus);
+}
+.layout-adjustment-bar {
+  position: relative;
+  flex-shrink: 0;
+  width: min(var(--workspace-max-width), calc(100% - 24px));
+  min-height: 0;
+  max-height: min(104px, 30dvh);
+  margin: 4px auto 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 16px;
+  color: var(--control-ink);
+  background: var(--glass-panel);
+  box-shadow:
+    var(--ui-shadow-panel),
+    inset 0 1px 0 var(--glass-top-highlight);
+  backdrop-filter: blur(18px);
+}
+.layout-adjustment-bar p {
+  margin: 0;
+  font-size: 12px;
+  max-width: 55ch;
+}
+.layout-adjustment-bar .form-error {
+  flex-basis: 100%;
+  text-align: center;
+}
+.layout-widget-toolbar button:focus-visible,
+.layout-adjustment-bar button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+@media (max-width: 540px) {
+  :root[data-layout-adjusting] .home-stage {
+    padding: 12px 14px;
+  }
+  .layout-configuration-scroll,
+  .layout-confirmation {
+    padding-inline: 16px;
+  }
+  .layout-adjustment-bar {
+    justify-content: space-between;
+  }
+  .layout-adjustment-bar p {
+    flex: 1 1 130px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .layout-widget-toolbar *,
+  .layout-adjustment-bar * {
+    transition: none;
+  }
+}

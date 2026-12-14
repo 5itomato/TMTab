@@ -1,0 +1,128 @@
+:root {
+  --font-ui-default: 'Outfit', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-clock-default: 'Outfit', 'Segoe UI', sans-serif;
+  --font-ui: var(--font-ui-default);
+  --font-clock: var(--font-clock-default);
+  --font-display: var(--font-clock-default);
+  --ink: #243441;
+  --control-ink: #243441;
+  --muted: #657580;
+  --surface: #f5f7fa;
+  --surface-raised: #ffffff;
+  --surface-soft: #edf0f3;
+  --border: #d9dfe4;
+  --accent: #c4473d;
+  --accent-ink: #ffffff;
+  --focus: #c4473d;
+  --selected: #f4e8e6;
+  --danger: #a83e3a;
+  --danger-surface: #f9e9e7;
+  --shadow-color: 36 52 65;
+  --workspace-ink: var(--control-ink);
+  --workspace-focus: var(--focus);
+  --background-mask-opacity: 1;
+  --search-width: 640px;
+  --search-height: 60px;
+  --search-opacity: 1;
+  --search-radius: 16px;
+  --shortcut-size: 52px;
+  --shortcut-opacity: 1;
+  --shortcut-radius: 14px;
+  --ui-surface: var(--surface);
+  --ui-surface-raised: var(--surface-raised);
+  --ui-surface-soft: var(--surface-soft);
+  --ui-border: var(--border);
+  --ui-accent-soft: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --ui-action: var(--accent);
+  --ui-action-ink: var(--accent-ink);
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 12px;
+  --ui-radius-lg: 20px;
+  --ui-radius-xl: 28px;
+  --ui-radius-pill: 12px;
+  --ui-type-body: 14px;
+  --ui-type-caption: 13px;
+  --ui-type-fine: 12px;
+  --ui-line-height: 1.6;
+  --ui-letter-spacing: 0;
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ui-motion-fast: 140ms;
+  --ui-motion-enter: 180ms;
+  --ui-motion-drawer: 220ms;
+  --ui-motion-page: 240ms;
+  --ui-transition:
+    color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease,
+    opacity 140ms ease, transform 140ms var(--ui-ease);
+  --ui-focus-ring: 0 0 0 4px color-mix(in srgb, var(--focus) 16%, transparent);
+  --ui-shadow-sm: 0 2px 6px rgb(26 42 55 / 4%), 0 8px 20px rgb(26 42 55 / 5%);
+  --ui-shadow-panel: 0 12px 48px rgb(15 30 45 / 16%), 0 2px 8px rgb(15 30 45 / 7%);
+  --ui-backdrop: rgb(13 27 39 / 28%);
+  --glass-blur: 18px;
+  --glass-alpha: 72%;
+  --glass-edge: rgb(255 255 255 / 64%);
+  --glass-top-highlight: rgb(255 255 255 / 44%);
+  --glass-panel: color-mix(in srgb, var(--surface-raised) 94%, transparent);
+  --glass-search: color-mix(in srgb, var(--surface-raised) 94%, transparent);
+  --scene-scrim: linear-gradient(180deg, rgb(18 30 39 / 10%), rgb(18 30 39 / 24%));
+  --scene-text-shadow: none;
+  --scene-control: var(--glass-panel);
+  --folder-background: color-mix(in srgb, var(--surface-raised) 68%, transparent);
+  --folder-hover-background: var(--selected);
+  --folder-border: var(--border);
+  --page-gutter: clamp(20px, 3.4vw, 56px);
+  --side-space: var(--page-gutter);
+  --workspace-max-width: 800px;
+  --stage-height: min(540px, calc(100dvh - 150px));
+  --weather-stage-height: min(700px, calc(100dvh - 150px));
+  --clock-display-size: clamp(48px, 7dvh, 64px);
+  --hero-gap: 20px;
+  --date-gap: 8px;
+}
+
+:root.dark {
+  --ink: #e7eef4;
+  --control-ink: #e7eef4;
+  --muted: #a6b4c1;
+  --surface: #17232f;
+  --surface-raised: #2d3843;
+  --surface-soft: #131d27;
+  --border: #41505f;
+  --accent: #f29a8c;
+  --accent-ink: #17232f;
+  --focus: #f29a8c;
+  --selected: #3b3439;
+  --danger: #f1a598;
+  --danger-surface: #382d32;
+  --glass-blur: 24px;
+  --glass-alpha: 80%;
+  --glass-edge: rgb(217 235 250 / 16%);
+  --glass-top-highlight: rgb(255 255 255 / 9%);
+  --glass-panel: color-mix(in srgb, var(--surface-raised) 95%, transparent);
+  --glass-search: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+  --ui-shadow-sm: 0 3px 10px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 8%);
+  --ui-shadow-panel: 0 18px 60px rgb(0 0 0 / 34%), 0 2px 8px rgb(0 0 0 / 20%);
+  --scene-scrim: linear-gradient(180deg, rgb(12 23 36 / 32%), rgb(12 23 36 / 48%));
+}
+
+@media (max-width: 540px) {
+  :root {
+    --page-gutter: 16px;
+    --hero-gap: 16px;
+    --clock-display-size: 56px;
+  }
+}
+@media (max-height: 700px) {
+  :root {
+    --stage-height: calc(100dvh - 114px);
+    --weather-stage-height: var(--stage-height);
+    --clock-display-size: 56px;
+    --hero-gap: 16px;
+  }
+}
+@media (max-height: 540px) {
+  :root {
+    --stage-height: calc(100dvh - 90px);
+    --clock-display-size: 44px;
+    --hero-gap: 8px;
+  }
+}

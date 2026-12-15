@@ -44,6 +44,12 @@ const DEFERRED_CLASSES = [
   'is-group-pending',
   'is-group-ready',
   'empty-drop-target',
+  'dash-drag-overlay',
+  'is-drop-over',
+  'is-drop-placeholder',
+  'dash-root-drop-hint',
+  'dash-group-actions',
+  'dash-group-btn',
 ]
 const deferredSelector = new RegExp(`\\.(?:${DEFERRED_CLASSES.join('|')})(?![\\w-])`)
 
@@ -128,6 +134,7 @@ export function startupPlugin(): Plugin {
         'src/features/quick-access/components/quick-access-trigger.css',
         'src/styles/tokens.css',
         'src/styles/home.css',
+        'src/styles/dashboard.css',
         'src/features/workspace/workspace.css',
       ].map((path) => readFile(resolve(projectRoot, path), 'utf8')),
     )

@@ -2,13 +2,12 @@ import { boundedNumber as bounded } from '@/shared/utils/bounded-number'
 import { asRecord } from '../utils/as-record'
 export { asRecord } from '../utils/as-record'
 import { DEFAULT_ACTIVE_SETTINGS as DEFAULT_SETTINGS } from '../constants/defaults'
-import { BACKGROUND_APPEARANCE_LIMITS } from '../constants/appearance'
+import { BACKGROUND_APPEARANCE_LIMITS, CENTERED_CARD_LIMITS } from '../constants/appearance'
 import { DEFAULT_THEME_STYLE } from '../constants/theme-styles'
 import type { ActiveSettings } from '../types/settings'
 import { normalizeFontFamilyList } from '../utils/font-family'
-import { appearanceNumber, normalizeAppearance } from './appearance-model'
 import { normalizeColorScheme } from './color-scheme'
-import { normalizeWorkspaceLayout } from '@/features/workspace/registry'
+import { normalizeLayoutMode } from '@/features/workspace/registry'
 import {
   BUILTIN_SEARCH_ENGINE_IDS,
   normalizeCustomSearchEngines,
@@ -50,7 +49,17 @@ export function normalizeBaseSettings(value: unknown): ActiveSettings {
   const customSearchEngines = normalizeCustomSearchEngines(settings.customSearchEngines)
   return {
     schemaVersion: 1,
-    workspaceLayout: normalizeWorkspaceLayout(settings.workspaceLayout),
+    layoutMode: normalizeLayoutMode(settings.layoutMode),
+    centeredCardOpacity: bounded(
+      settings.centeredCardOpacity,
+      CENTERED_CARD_LIMITS.opacity.min,
+      CENTERED_CARD_LIMITS.opacity.max,
+      DEFAULT_SETTINGS.centeredCardOpacity,
+    ),
+    centeredCardBlur:
+      typeof settings.centeredCardBlur === 'boolean'
+        ? settings.centeredCardBlur
+        : DEFAULT_SETTINGS.centeredCardBlur,
     themeStyle: DEFAULT_THEME_STYLE,
     theme: choice(settings.theme, ['auto', 'light', 'dark'], DEFAULT_SETTINGS.theme),
     colorScheme: normalizeColorScheme(settings.colorScheme),
@@ -66,7 +75,6 @@ export function normalizeBaseSettings(value: unknown): ActiveSettings {
       customSearchEngines.find((engine) => engine.id === settings.searchEngine)?.id ??
       choice(settings.searchEngine, BUILTIN_SEARCH_ENGINE_IDS, 'google'),
     customSearchEngines,
-    ...normalizeAppearance(settings.searchAppearance, settings.shortcutAppearance),
     background: {
       mode: choice(background.mode, ['builtin', 'image', 'solid', 'gradient'], defaults.mode),
       builtinId: choice(background.builtinId, ['mist', 'mountains', 'forest'], 'mist'),
@@ -77,9 +85,10 @@ export function normalizeBaseSettings(value: unknown): ActiveSettings {
       gradientDirection: bounded(direction, 0, 360, defaults.gradientDirection),
       blur: bounded(background.blur, 0, 20, defaults.blur),
       brightness: bounded(background.brightness, 0.2, 1, defaults.brightness),
-      maskOpacity: appearanceNumber(
+      maskOpacity: bounded(
         background.maskOpacity,
-        BACKGROUND_APPEARANCE_LIMITS.maskOpacity,
+        BACKGROUND_APPEARANCE_LIMITS.maskOpacity.min,
+        BACKGROUND_APPEARANCE_LIMITS.maskOpacity.max,
         defaults.maskOpacity,
       ),
     },

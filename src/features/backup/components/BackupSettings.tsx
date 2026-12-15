@@ -1,6 +1,4 @@
-import { WORKSPACE_WIDGETS } from '@/features/workspace/registry'
-import { captureLayout } from '@/features/workspace/model'
-import type { LayoutSnapshot } from '@/features/workspace/types'
+import { layoutModeLabel, WORKSPACE_WIDGETS } from '@/features/workspace/registry'
 import { useEffect, useRef, useState } from 'react'
 import { Download, FileJson, Upload } from 'lucide-react'
 import { parseBackup, type ParsedBackup } from '../services/backup-model'
@@ -10,18 +8,6 @@ import { getCustomSearchHostname } from '@/features/search/services/custom-searc
 import './backup-settings.css'
 
 type Activity = 'idle' | 'reading' | 'exporting' | 'restoring'
-
-function layoutSizes(snapshot: LayoutSnapshot): string {
-  return `时间 ${snapshot.layout.clock.size}px / ${Math.round(snapshot.layout.clock.opacity * 100)}%，日期 ${snapshot.layout.date.size}px / ${Math.round(snapshot.layout.date.opacity * 100)}%，天气 ${snapshot.layout.weather.size}px / ${Math.round(snapshot.layout.weather.opacity * 100)}%，搜索框 ${snapshot.search.width}×${snapshot.search.height}px / ${Math.round(snapshot.search.opacity * 100)}%，网站区 ${snapshot.layout.linksWidth}px、外框 ${snapshot.shortcuts.size}px / ${Math.round(snapshot.shortcuts.opacity * 100)}%。`
-}
-function layoutOrder(snapshot: LayoutSnapshot): string {
-  return snapshot.layout.order
-    .map((id) => {
-      const widget = WORKSPACE_WIDGETS.find((widget) => widget.id === id)!
-      return `${widget.label}（${snapshot.layout.zones[id] === 'hero' ? '风景区' : '工作区'}${snapshot[widget.visibility] ? '' : '、隐藏'}）`
-    })
-    .join('、')
-}
 
 export function BackupSettings({
   onRestoringChange,
@@ -142,11 +128,17 @@ export function BackupSettings({
   const restoredEngine =
     selection &&
     getEngine(selection.backup.settings.searchEngine, selection.backup.settings.customSearchEngines)
+  const visibleModules = selection
+    ? WORKSPACE_WIDGETS.filter(({ visibility }) => selection.backup.settings[visibility])
+        .map(({ label }) => label)
+        .join('、')
+    : ''
+
   return (
     <section className="settings-section backup-settings" aria-busy={busy}>
       <h3>备份与恢复</h3>
       <p className="field-hint">
-        导出 JSON 可完整保存快捷方式、文件夹、字体、主题、样式和本机图片。
+        导出 JSON 可完整保存快捷方式、文件夹、布局模式、字体、配色与本机图片。
       </p>
       <p className="field-hint">
         更新时将新版覆盖到原目录，再在扩展管理页点击刷新。卸载扩展或更换目录前请先导出；重新安装后，选择备份文件即可恢复。
@@ -215,40 +207,9 @@ export function BackupSettings({
           </dl>
           <div className="backup-layout-preview">
             <p className="field-hint">
-              备份中的布局方案：{selection.backup.settings.savedLayouts.length} 个；所选方案：
-              {selection.backup.settings.savedLayouts.find(
-                ({ id }) => id === selection.backup.settings.selectedLayoutId,
-              )?.name ?? '未选择'}
-              。
+              布局模式：{layoutModeLabel(selection.backup.settings.layoutMode)}
+              {visibleModules ? ` · 显示模块：${visibleModules}` : ' · 所有模块已隐藏'}。
             </p>
-            <p className="field-hint">
-              尺寸与透明度：{layoutSizes(captureLayout(selection.backup.settings))}
-            </p>
-            <p className="field-hint">
-              当前组件顺序：
-              {selection.backup.settings.workspaceLayout.order
-                .map((id) => {
-                  const widget = WORKSPACE_WIDGETS.find((widget) => widget.id === id)!
-                  const layout = selection.backup.settings.workspaceLayout
-                  return `${widget.label}（${layout.zones[id] === 'hero' ? '风景区' : '工作区'}${selection.backup.settings[widget.visibility] ? '' : '、隐藏'}）`
-                })
-                .join('、')}
-              。
-            </p>
-            {selection.backup.settings.savedLayouts.length > 0 && (
-              <details className="field-hint" style={{ overflowWrap: 'anywhere' }}>
-                <summary>保存的方案详情</summary>
-                <ul>
-                  {selection.backup.settings.savedLayouts.map((profile) => (
-                    <li key={profile.id}>
-                      <strong>{profile.name}</strong>
-                      <p>{layoutOrder(profile)}。</p>
-                      <p>{layoutSizes(profile)}</p>
-                    </li>
-                  ))}
-                </ul>
-              </details>
-            )}
           </div>
           {restoredEngine && (
             <p

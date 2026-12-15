@@ -43,17 +43,16 @@
 .shortcut-editor .field-label {
   color: var(--control-ink);
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.43;
-  letter-spacing: -0.01em;
 }
 .shortcut-editor .field-input {
-  min-height: 48px;
-  margin-bottom: 16px;
+  min-height: 44px;
+  margin-bottom: 14px;
   border-radius: var(--ui-radius-md);
-  font-size: 17px;
-  line-height: 1.47;
+  font-size: 14px;
+  line-height: 1.45;
 }
 .shortcut-editor :is(.button, .text-button) {
   min-height: 44px;
@@ -128,14 +127,18 @@
   gap: 8px 12px;
 }
 .shortcut-drop-hint {
-  font-size: 14px;
-  line-height: 1.43;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
 .shortcut-editor .field-hint {
-  font-size: 14px;
-  line-height: 1.43;
+  font-size: 12px;
+  line-height: 1.5;
   overflow-wrap: anywhere;
+}
+.shortcut-editor-disclosure {
+  padding-top: 12px;
+  border-top: 1px solid var(--ui-border);
 }
 .shortcut-icon-hint {
   margin-top: 8px;

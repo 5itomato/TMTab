@@ -1,17 +1,14 @@
 import type { ColorScheme, ColorSchemePreset, ResolvedTheme, ThemeColors } from '../types/theme'
 
 interface ColorPreset {
-  readonly id: Exclude<ColorSchemePreset, 'custom'>
+  readonly id: ColorSchemePreset
   readonly label: string
+  readonly note: string
   readonly colors: Readonly<Record<ResolvedTheme, ThemeColors>>
 }
 
 export const DEFAULT_COLOR_SCHEME: ColorScheme = {
   preset: 'horizon',
-  custom: {
-    light: { accent: '#C4473D', surface: '#F5F7FA', text: '#243441' },
-    dark: { accent: '#F29A8C', surface: '#17232F', text: '#E7EEF4' },
-  },
 }
 
 export const LEGACY_COLOR_PRESET_IDS = [
@@ -24,6 +21,8 @@ export const LEGACY_COLOR_PRESET_IDS = [
   'mist',
   'bay',
   'dusk',
+  'grove',
+  'custom',
 ] as const
 
 type ColorTriplet = readonly [string, string, string]
@@ -36,31 +35,27 @@ function palette(light: ColorTriplet, dark: ColorTriplet) {
   return { light: colors(light), dark: colors(dark) }
 }
 
-/** Shared by startup and runtime; picker labels stay outside the startup graph. */
+/** Shared by startup and runtime; curated warm, cool, and neutral palettes tuned for glass surfaces. */
 export const COLOR_PRESET_COLORS = {
-  horizon: DEFAULT_COLOR_SCHEME.custom,
-  tide: /* @__PURE__ */ palette(
-    ['#3267A8', '#F3F7FB', '#23364A'],
-    ['#93BEEA', '#182638', '#E5EFF8'],
+  horizon: /* @__PURE__ */ palette(
+    ['#C24136', '#F7F5F2', '#1F2933'],
+    ['#F09082', '#151B22', '#EDF2F7'],
   ),
-  grove: /* @__PURE__ */ palette(
-    ['#42715F', '#F4F8F6', '#2A3D35'],
-    ['#A1CBB6', '#1C2B27', '#E5F0E9'],
+  tide: /* @__PURE__ */ palette(
+    ['#2563EB', '#F2F6FB', '#162436'],
+    ['#60A5FA', '#0F172A', '#E6EEF8'],
   ),
   graphite: /* @__PURE__ */ palette(
-    ['#505F73', '#F5F6F8', '#2B333D'],
-    ['#BBC5D4', '#242A33', '#ECEFF5'],
+    ['#3F4A59', '#F5F6F7', '#181A1F'],
+    ['#B4C0CE', '#141619', '#ECEEF2'],
   ),
-} satisfies Readonly<
-  Record<Exclude<ColorSchemePreset, 'custom'>, Readonly<Record<ResolvedTheme, ThemeColors>>>
->
+} satisfies Readonly<Record<ColorSchemePreset, Readonly<Record<ResolvedTheme, ThemeColors>>>>
 
 function colorPresetOptions(): readonly ColorPreset[] {
   return [
-    { id: 'horizon', label: '番茄', colors: COLOR_PRESET_COLORS.horizon },
-    { id: 'tide', label: '海湾', colors: COLOR_PRESET_COLORS.tide },
-    { id: 'grove', label: '桉叶', colors: COLOR_PRESET_COLORS.grove },
-    { id: 'graphite', label: '石墨', colors: COLOR_PRESET_COLORS.graphite },
+    { id: 'horizon', label: '番茄', note: '暖调', colors: COLOR_PRESET_COLORS.horizon },
+    { id: 'tide', label: '深海', note: '冷调', colors: COLOR_PRESET_COLORS.tide },
+    { id: 'graphite', label: '墨岩', note: '中性', colors: COLOR_PRESET_COLORS.graphite },
   ]
 }
 

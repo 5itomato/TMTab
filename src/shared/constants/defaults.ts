@@ -1,4 +1,4 @@
-import { DEFAULT_WORKSPACE_LAYOUT } from '@/features/workspace/registry'
+import { DEFAULT_LAYOUT_MODE } from '@/features/workspace/registry'
 import type { ActiveSettings, Settings } from '../types/settings'
 import { DEFAULT_COLOR_SCHEME } from './color-schemes'
 import { DEFAULT_THEME_STYLE } from './theme-styles'
@@ -6,7 +6,9 @@ export { DEFAULT_QUICK_LINKS } from './default-links'
 
 export const DEFAULT_ACTIVE_SETTINGS: ActiveSettings = {
   schemaVersion: 1,
-  workspaceLayout: DEFAULT_WORKSPACE_LAYOUT,
+  layoutMode: DEFAULT_LAYOUT_MODE,
+  centeredCardOpacity: 0.7,
+  centeredCardBlur: true,
   themeStyle: DEFAULT_THEME_STYLE,
   theme: 'auto',
   colorScheme: DEFAULT_COLOR_SCHEME,
@@ -20,19 +22,6 @@ export const DEFAULT_ACTIVE_SETTINGS: ActiveSettings = {
   dateFormat: 'full',
   searchEngine: 'google',
   customSearchEngines: [],
-  searchAppearance: {
-    width: 640,
-    height: 60,
-    opacity: 1,
-    borderRadius: 16,
-  },
-  shortcutAppearance: {
-    iconScale: 1,
-    backgroundColor: null,
-    size: 52,
-    opacity: 1,
-    borderRadius: 14,
-  },
   background: {
     mode: 'builtin',
     builtinId: 'mist',
@@ -50,6 +39,4 @@ export const DEFAULT_SETTINGS: Settings = {
   ...DEFAULT_ACTIVE_SETTINGS,
   weather: { enabled: false, city: null, unit: 'celsius', updateMode: 'hourly' },
   showWeather: false,
-  savedLayouts: [],
-  selectedLayoutId: null,
 }

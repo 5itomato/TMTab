@@ -1,37 +1,35 @@
-/* Geometry belongs to the active settings projection, independent of theme material. */
+/* Preset-driven widget geometry for Centered and Dashboard layouts. */
 .workspace-widget {
   position: relative;
   flex-shrink: 0;
   width: 100%;
   min-width: 0;
 }
+
+.hero-time-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--date-gap);
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
 .workspace-widget[data-startup-widget='search'] {
   width: min(100%, var(--search-width));
 }
+
 .workspace-widget[data-startup-widget='links'] {
-  width: min(100%, var(--workspace-links-width, 1440px));
-  align-self: center;
+  width: 100%;
+  align-self: stretch;
 }
-.workspace-widget .clock {
-  font-size: clamp(
-    40px,
-    min(calc(var(--clock-display-size) * var(--workspace-clock-scale, 1)), 28vw),
-    160px
-  );
-}
-.workspace-widget .clock > time,
-.workspace-widget .clock-period {
-  opacity: var(--workspace-clock-opacity, 1);
-}
+
 .workspace-widget .date-display {
-  font-size: clamp(12px, min(var(--workspace-date-size, 17px), 8vw), 36px);
   margin: 0;
-  opacity: var(--workspace-date-opacity, 1);
   text-align: center;
 }
-.workspace-widget[data-workspace-zone='workspace'] :is(.clock, .clock-period, .date-display) {
-  color: var(--workspace-ink);
-}
+
 .hero-content {
   min-height: 0;
   max-height: 100%;
@@ -39,38 +37,20 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
-.hero-content > [data-startup-widget='clock']:has(+ [data-startup-widget='date']:not([hidden])) {
-  margin-bottom: calc(var(--date-gap) - var(--hero-gap));
-}
+
 .widgets-layout {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
+
 .widgets-layout > .workspace-widget {
   overflow: visible;
   padding: 0;
   margin: 0;
 }
+
 .widgets-layout > [data-startup-widget='links'] {
   flex: 1 0 auto;
   min-height: min-content;
-}
-.widgets-layout > [data-startup-widget='search'] {
-  align-self: center;
-}
-.layout-loading {
-  position: fixed;
-  z-index: 15;
-  bottom: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  background: var(--ui-surface-raised);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  padding: 12px;
 }

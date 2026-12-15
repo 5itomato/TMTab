@@ -1,6 +1,6 @@
 # TMTab
 
-TMTab 是极简、自适应、高可定制的 Chrome 新标签页扩展：全宽风景首区居中显示时间、日期与搜索，下方独立工作区集中快捷方式，按视口分页并保留内部滚动。采用 Manifest V3、React 19、TypeScript、Vite 8 与 Tailwind CSS 3，无需后端。
+TMTab 是极简、自适应、高可定制的 Chrome 新标签页扩展：支持**居中聚焦**与 **Homepage 风格控制台**双预设布局，精选「番茄 / 深海 / 墨岩」三套浅深配色，集成时间、单行天气、多引擎搜索、单层分组快捷方式与本机备份恢复。采用 Manifest V3、React 19、TypeScript、Vite 8 与 Tailwind CSS 3，无需后端。
 
 ## 安装
 

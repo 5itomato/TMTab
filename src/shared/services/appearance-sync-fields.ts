@@ -1,15 +1,10 @@
-import {
-  BACKGROUND_APPEARANCE_LIMITS,
-  SEARCH_APPEARANCE_LIMITS,
-  SHORTCUT_APPEARANCE_LIMITS,
-} from '../constants/appearance'
+import { BACKGROUND_APPEARANCE_LIMITS } from '../constants/appearance'
 import { STORAGE_KEYS } from '../constants/storage-keys'
 import type { Settings } from '../types/settings'
-import { parseShortcutColor } from '../utils/shortcut-color'
 import { normalizeSettings } from './settings-model'
 
-type AppearanceValue = number | string | null
-type AppearanceSection = 'background' | 'searchAppearance' | 'shortcutAppearance'
+type AppearanceValue = number
+type AppearanceSection = 'background'
 
 function numeric({ min, max }: { readonly min: number; readonly max: number }) {
   return (value: unknown): number | undefined =>
@@ -32,39 +27,12 @@ function field<S extends AppearanceSection>(
   }
 }
 
-/** The only appearance fields permitted in Chrome sync. Null is an explicit theme-color reset. */
+/** The only appearance fields permitted in Chrome sync. */
 export const APPEARANCE_SYNC_FIELDS = {
   maskOpacity: field(
     'background',
     'maskOpacity',
     numeric(BACKGROUND_APPEARANCE_LIMITS.maskOpacity),
-  ),
-  searchWidth: field('searchAppearance', 'width', numeric(SEARCH_APPEARANCE_LIMITS.width)),
-  searchHeight: field('searchAppearance', 'height', numeric(SEARCH_APPEARANCE_LIMITS.height)),
-  searchOpacity: field('searchAppearance', 'opacity', numeric(SEARCH_APPEARANCE_LIMITS.opacity)),
-  searchRadius: field(
-    'searchAppearance',
-    'borderRadius',
-    numeric(SEARCH_APPEARANCE_LIMITS.borderRadius),
-  ),
-  shortcutSize: field('shortcutAppearance', 'size', numeric(SHORTCUT_APPEARANCE_LIMITS.size)),
-  shortcutOpacity: field(
-    'shortcutAppearance',
-    'opacity',
-    numeric(SHORTCUT_APPEARANCE_LIMITS.opacity),
-  ),
-  shortcutRadius: field(
-    'shortcutAppearance',
-    'borderRadius',
-    numeric(SHORTCUT_APPEARANCE_LIMITS.borderRadius),
-  ),
-  shortcutIconScale: field(
-    'shortcutAppearance',
-    'iconScale',
-    numeric(SHORTCUT_APPEARANCE_LIMITS.iconScale),
-  ),
-  shortcutBackgroundColor: field('shortcutAppearance', 'backgroundColor', (value) =>
-    value === null ? null : parseShortcutColor(value)?.css,
   ),
 } as const
 
@@ -84,8 +52,6 @@ export function valuesFrom(settings: Settings): AppearanceSyncValues {
 export function settingsWith(settings: Settings, values: AppearanceSyncValues): Settings {
   const sections: Record<AppearanceSection, Record<string, unknown>> = {
     background: { ...settings.background },
-    searchAppearance: { ...settings.searchAppearance },
-    shortcutAppearance: { ...settings.shortcutAppearance },
   }
   for (const name of APPEARANCE_FIELDS) {
     const descriptor = APPEARANCE_SYNC_FIELDS[name]

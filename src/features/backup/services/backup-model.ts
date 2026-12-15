@@ -1,4 +1,4 @@
-import { validateLayoutSettings } from '@/features/workspace/model'
+import { LAYOUT_MODE_IDS } from '@/features/workspace/registry'
 import { validateWeatherSettings } from '@/features/weather/services/weather-model'
 import type { QuickLinkItem, QuickLinksRecord } from '@/features/quick-links/types'
 import { normalizeQuickLinks } from '@/features/quick-links/services/link-operations'
@@ -90,10 +90,10 @@ export function validateBackupSettings(value: unknown): Settings {
   keys(
     settings,
     [
-      'workspaceLayout',
-      'savedLayouts',
-      'selectedLayoutId',
       'schemaVersion',
+      'layoutMode',
+      'centeredCardOpacity',
+      'centeredCardBlur',
       'themeStyle',
       'theme',
       'colorScheme',
@@ -105,18 +105,33 @@ export function validateBackupSettings(value: unknown): Settings {
       'showQuickLinks',
       'showWeather',
       'weather',
-      'showTodos', // Read-only compatibility; normalization discards this retired option.
       'clockFormat',
       'dateFormat',
       'searchEngine',
       'customSearchEngines',
+      'background',
+      // Read-only compatibility with earlier v1 backups; normalization discards retired options.
+      'showTodos',
+      'workspaceLayout',
+      'savedLayouts',
+      'selectedLayoutId',
       'searchAppearance',
       'shortcutAppearance',
-      'background',
     ],
     '设置',
   )
   if (settings.schemaVersion !== 1) throw new Error('备份中的设置版本不受支持。')
+  if (settings.layoutMode !== undefined) {
+    choice(settings.layoutMode, LAYOUT_MODE_IDS, '布局模式')
+  }
+  if (settings.centeredCardOpacity !== undefined) {
+    numbers(settings, ['centeredCardOpacity'])
+    const opacity = settings.centeredCardOpacity as number
+    if (opacity < 0 || opacity > 1) throw new Error('备份中的居中主卡片透明度无效。')
+  }
+  if (settings.centeredCardBlur !== undefined && typeof settings.centeredCardBlur !== 'boolean') {
+    throw new Error('备份中的毛玻璃效果设置无效。')
+  }
   for (const name of ['showClock', 'showDate', 'showSearch', 'showQuickLinks']) {
     if (typeof settings[name] !== 'boolean') throw new Error('备份缺少完整的组件显示设置。')
   }
@@ -136,25 +151,6 @@ export function validateBackupSettings(value: unknown): Settings {
     [...BUILTIN_SEARCH_ENGINE_IDS, ...customSearchEngines.map((engine) => engine.id)],
     '搜索引擎',
   )
-  const search = record(settings.searchAppearance, '搜索外观')
-  keys(search, ['width', 'height', 'opacity', 'borderRadius'], '搜索外观')
-  numbers(search, ['width', 'height', 'opacity', 'borderRadius'])
-  const shortcuts = record(settings.shortcutAppearance, '快捷方式外观')
-  keys(
-    shortcuts,
-    ['size', 'opacity', 'borderRadius', 'iconScale', 'backgroundColor'],
-    '快捷方式外观',
-  )
-  numbers(shortcuts, ['size', 'opacity', 'borderRadius'])
-  // Older version-one backups omit these fields; normalization supplies their defaults.
-  if (shortcuts.iconScale !== undefined) numbers(shortcuts, ['iconScale'])
-  if (
-    shortcuts.backgroundColor !== undefined &&
-    shortcuts.backgroundColor !== null &&
-    !parseShortcutColor(shortcuts.backgroundColor)
-  ) {
-    throw new Error('备份中的快捷方式背景颜色无效。')
-  }
   const background = record(settings.background, '背景')
   keys(
     background,
@@ -184,22 +180,19 @@ export function validateBackupSettings(value: unknown): Settings {
   keys(scheme, ['preset', 'custom'], '配色')
   choice(
     scheme.preset,
-    [...COLOR_PRESETS.map(({ id }) => id), ...LEGACY_COLOR_PRESET_IDS, 'custom'],
+    [...COLOR_PRESETS.map(({ id }) => id), ...LEGACY_COLOR_PRESET_IDS],
     '配色方案',
   )
-  const custom = record(scheme.custom, '自定义配色')
-  keys(custom, ['light', 'dark'], '自定义配色')
-  for (const mode of ['light', 'dark']) {
-    const colors = record(custom[mode], '自定义配色')
-    keys(colors, ['accent', 'surface', 'text'], '自定义配色')
-    strings(colors, ['accent', 'surface', 'text'])
+  if (scheme.custom !== undefined) {
+    const custom = record(scheme.custom, '自定义配色')
+    keys(custom, ['light', 'dark'], '自定义配色')
+    for (const mode of ['light', 'dark']) {
+      const colors = record(custom[mode], '自定义配色')
+      keys(colors, ['accent', 'surface', 'text'], '自定义配色')
+      strings(colors, ['accent', 'surface', 'text'])
+    }
   }
-  validateLayoutSettings(settings)
-  if (
-    'weather' in settings ||
-    'showWeather' in settings ||
-    'weather' in ((settings.workspaceLayout as Record<string, unknown>) ?? {})
-  ) {
+  if ('weather' in settings || 'showWeather' in settings) {
     if (typeof settings.showWeather !== 'boolean') throw new Error('备份中的天气显示设置无效。')
     validateWeatherSettings(settings.weather)
   }

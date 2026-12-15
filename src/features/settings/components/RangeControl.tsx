@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import type { ReleasePreview } from './useNumberPreview'
-import './appearance-settings.css'
+import './range-control.css'
 
 interface RangeControlProps {
   readonly label: string

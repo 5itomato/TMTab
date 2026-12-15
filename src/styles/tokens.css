@@ -4,30 +4,32 @@
   --font-ui: var(--font-ui-default);
   --font-clock: var(--font-clock-default);
   --font-display: var(--font-clock-default);
-  --ink: #243441;
-  --control-ink: #243441;
-  --muted: #657580;
-  --surface: #f5f7fa;
+  --ink: #1f2933;
+  --control-ink: #1f2933;
+  --muted: #5a6978;
+  --surface: #f7f5f2;
   --surface-raised: #ffffff;
-  --surface-soft: #edf0f3;
-  --border: #d9dfe4;
-  --accent: #c4473d;
+  --surface-soft: #eeeae5;
+  --border: #d9d6d0;
+  --accent: #c24136;
   --accent-ink: #ffffff;
-  --focus: #c4473d;
-  --selected: #f4e8e6;
+  --focus: #c24136;
+  --selected: #f3e4e1;
   --danger: #a83e3a;
   --danger-surface: #f9e9e7;
-  --shadow-color: 36 52 65;
+  --shadow-color: 31 41 51;
   --workspace-ink: var(--control-ink);
   --workspace-focus: var(--focus);
   --background-mask-opacity: 1;
-  --search-width: 640px;
-  --search-height: 60px;
+  /* Preset-driven geometry tokens */
+  --search-width: 620px;
+  --search-height: 56px;
   --search-opacity: 1;
-  --search-radius: 16px;
+  --search-radius: 15px;
   --shortcut-size: 52px;
   --shortcut-opacity: 1;
   --shortcut-radius: 14px;
+  /* Unified semantic interface tokens */
   --ui-surface: var(--surface);
   --ui-surface-raised: var(--surface-raised);
   --ui-surface-soft: var(--surface-soft);
@@ -37,8 +39,8 @@
   --ui-action-ink: var(--accent-ink);
   --ui-radius-sm: 8px;
   --ui-radius-md: 12px;
-  --ui-radius-lg: 20px;
-  --ui-radius-xl: 28px;
+  --ui-radius-lg: 18px;
+  --ui-radius-xl: 26px;
   --ui-radius-pill: 12px;
   --ui-type-body: 14px;
   --ui-type-caption: 13px;
@@ -54,75 +56,100 @@
     color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease,
     opacity 140ms ease, transform 140ms var(--ui-ease);
   --ui-focus-ring: 0 0 0 4px color-mix(in srgb, var(--focus) 16%, transparent);
-  --ui-shadow-sm: 0 2px 6px rgb(26 42 55 / 4%), 0 8px 20px rgb(26 42 55 / 5%);
-  --ui-shadow-panel: 0 12px 48px rgb(15 30 45 / 16%), 0 2px 8px rgb(15 30 45 / 7%);
-  --ui-backdrop: rgb(13 27 39 / 28%);
+  --ui-shadow-sm: 0 2px 6px rgb(15 23 42 / 5%), 0 8px 20px rgb(15 23 42 / 6%);
+  --ui-shadow-panel: 0 14px 48px rgb(15 23 42 / 16%), 0 2px 8px rgb(15 23 42 / 7%);
+  --ui-backdrop: rgb(15 23 42 / 28%);
+  /* Glass material tokens — Light airy frosted glass */
   --glass-blur: 18px;
-  --glass-alpha: 72%;
-  --glass-edge: rgb(255 255 255 / 64%);
-  --glass-top-highlight: rgb(255 255 255 / 44%);
-  --glass-panel: color-mix(in srgb, var(--surface-raised) 94%, transparent);
+  --glass-alpha: 70%;
+  --stage-opacity: 0.7;
+  --stage-backdrop: blur(var(--glass-blur));
+  --glass-edge: rgb(255 255 255 / 66%);
+  --glass-top-highlight: rgb(255 255 255 / 52%);
+  --glass-panel: color-mix(in srgb, var(--surface-raised) 95%, transparent);
   --glass-search: color-mix(in srgb, var(--surface-raised) 94%, transparent);
-  --scene-scrim: linear-gradient(180deg, rgb(18 30 39 / 10%), rgb(18 30 39 / 24%));
+  /* Dashboard card surface tokens */
+  --dash-card-bg: color-mix(in srgb, var(--surface) 78%, transparent);
+  --dash-card-bg-hover: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  --dash-subtile-bg: color-mix(in srgb, var(--surface-raised) 64%, transparent);
+  --dash-subtile-bg-hover: color-mix(in srgb, var(--surface-raised) 92%, transparent);
+  --dash-card-border: rgb(255 255 255 / 62%);
+  --dash-card-border-hover: color-mix(in srgb, var(--accent) 42%, var(--border));
+  --dash-card-shadow:
+    0 4px 16px rgb(15 23 42 / 7%), 0 1px 3px rgb(15 23 42 / 5%),
+    inset 0 1px 0 var(--glass-top-highlight);
+  --scene-scrim: linear-gradient(180deg, rgb(15 23 42 / 10%), rgb(15 23 42 / 24%));
   --scene-text-shadow: none;
   --scene-control: var(--glass-panel);
   --folder-background: color-mix(in srgb, var(--surface-raised) 68%, transparent);
   --folder-hover-background: var(--selected);
   --folder-border: var(--border);
-  --page-gutter: clamp(20px, 3.4vw, 56px);
+  --page-gutter: clamp(20px, 3.2vw, 48px);
   --side-space: var(--page-gutter);
-  --workspace-max-width: 800px;
-  --stage-height: min(540px, calc(100dvh - 150px));
-  --weather-stage-height: min(700px, calc(100dvh - 150px));
-  --clock-display-size: clamp(48px, 7dvh, 64px);
-  --hero-gap: 20px;
-  --date-gap: 8px;
+  --workspace-max-width: 780px;
+  --dashboard-max-width: 1360px;
+  --stage-height: min(540px, calc(100dvh - 148px));
+  --weather-stage-height: min(580px, calc(100dvh - 148px));
+  --clock-display-size: clamp(48px, 6.8dvh, 64px);
+  --hero-gap: 18px;
+  --date-gap: 6px;
 }
 
 :root.dark {
-  --ink: #e7eef4;
-  --control-ink: #e7eef4;
-  --muted: #a6b4c1;
-  --surface: #17232f;
-  --surface-raised: #2d3843;
-  --surface-soft: #131d27;
-  --border: #41505f;
-  --accent: #f29a8c;
-  --accent-ink: #17232f;
-  --focus: #f29a8c;
-  --selected: #3b3439;
+  --ink: #edf2f7;
+  --control-ink: #edf2f7;
+  --muted: #9eb0c2;
+  --surface: #151b22;
+  --surface-raised: #212a34;
+  --surface-soft: #10151b;
+  --border: #334150;
+  --accent: #f09082;
+  --accent-ink: #151b22;
+  --focus: #f09082;
+  --selected: #2d272c;
   --danger: #f1a598;
   --danger-surface: #382d32;
-  --glass-blur: 24px;
-  --glass-alpha: 80%;
-  --glass-edge: rgb(217 235 250 / 16%);
-  --glass-top-highlight: rgb(255 255 255 / 9%);
+  /* Glass material tokens — Dark immersive translucent film */
+  --glass-blur: 22px;
+  --glass-alpha: 70%;
+  --glass-edge: rgb(255 255 255 / 16%);
+  --glass-top-highlight: rgb(255 255 255 / 10%);
   --glass-panel: color-mix(in srgb, var(--surface-raised) 95%, transparent);
-  --glass-search: color-mix(in srgb, var(--surface-raised) 92%, transparent);
-  --ui-shadow-sm: 0 3px 10px rgb(0 0 0 / 12%), 0 10px 24px rgb(0 0 0 / 8%);
-  --ui-shadow-panel: 0 18px 60px rgb(0 0 0 / 34%), 0 2px 8px rgb(0 0 0 / 20%);
-  --scene-scrim: linear-gradient(180deg, rgb(12 23 36 / 32%), rgb(12 23 36 / 48%));
+  --glass-search: color-mix(in srgb, var(--surface-raised) 88%, transparent);
+  /* Dashboard card surface tokens — Deep Homepage-style dark glass */
+  --dash-card-bg: color-mix(in srgb, var(--surface) 74%, transparent);
+  --dash-card-bg-hover: color-mix(in srgb, var(--surface-raised) 84%, transparent);
+  --dash-subtile-bg: color-mix(in srgb, var(--surface-raised) 48%, transparent);
+  --dash-subtile-bg-hover: color-mix(in srgb, var(--surface-raised) 82%, transparent);
+  --dash-card-border: rgb(255 255 255 / 11%);
+  --dash-card-border-hover: color-mix(in srgb, var(--accent) 46%, rgb(255 255 255 / 22%));
+  --dash-card-shadow:
+    0 8px 28px rgb(0 0 0 / 26%), 0 1px 3px rgb(0 0 0 / 18%),
+    inset 0 1px 0 var(--glass-top-highlight);
+  --ui-shadow-sm: 0 3px 10px rgb(0 0 0 / 16%), 0 10px 24px rgb(0 0 0 / 12%);
+  --ui-shadow-panel: 0 20px 60px rgb(0 0 0 / 40%), 0 2px 8px rgb(0 0 0 / 22%);
+  --scene-scrim: linear-gradient(180deg, rgb(8 14 24 / 36%), rgb(8 14 24 / 54%));
 }
 
 @media (max-width: 540px) {
   :root {
     --page-gutter: 16px;
-    --hero-gap: 16px;
-    --clock-display-size: 56px;
+    --hero-gap: 14px;
+    --clock-display-size: 52px;
   }
 }
 @media (max-height: 700px) {
   :root {
-    --stage-height: calc(100dvh - 114px);
+    --stage-height: calc(100dvh - 112px);
     --weather-stage-height: var(--stage-height);
-    --clock-display-size: 56px;
-    --hero-gap: 16px;
+    --clock-display-size: 52px;
+    --hero-gap: 14px;
   }
 }
 @media (max-height: 540px) {
   :root {
-    --stage-height: calc(100dvh - 90px);
-    --clock-display-size: 44px;
+    --stage-height: calc(100dvh - 88px);
+    --clock-display-size: 42px;
     --hero-gap: 8px;
   }
 }

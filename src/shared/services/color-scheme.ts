@@ -8,41 +8,17 @@ import type {
   ThemeColors,
 } from '../types/theme'
 
-/** Only complete six-digit HEX values reach storage or CSS variables. */
-export function normalizeHexColor(value: unknown): string | null {
-  return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value.trim())
-    ? value.trim().toUpperCase()
-    : null
-}
-
-function normalizeColors(value: unknown, fallback: ThemeColors): ThemeColors {
-  const source = record(value)
-  return {
-    accent: normalizeHexColor(source.accent) ?? fallback.accent,
-    surface: normalizeHexColor(source.surface) ?? fallback.surface,
-    text: normalizeHexColor(source.text) ?? fallback.text,
-  }
-}
-
 export function normalizeColorScheme(
   value: unknown,
-  fallbackPreset?: Exclude<ColorSchemePreset, 'custom'>,
+  fallbackPreset?: ColorSchemePreset,
 ): ColorScheme {
   const source = record(value)
-  const custom = record(source.custom)
   const preset =
     typeof source.preset === 'string' && Object.hasOwn(COLOR_PRESET_COLORS, source.preset)
-      ? (source.preset as Exclude<ColorSchemePreset, 'custom'>)
+      ? (source.preset as ColorSchemePreset)
       : undefined
   return {
-    preset:
-      source.preset === 'custom'
-        ? 'custom'
-        : (preset ?? fallbackPreset ?? DEFAULT_COLOR_SCHEME.preset),
-    custom: {
-      light: normalizeColors(custom.light, DEFAULT_COLOR_SCHEME.custom.light),
-      dark: normalizeColors(custom.dark, DEFAULT_COLOR_SCHEME.custom.dark),
-    },
+    preset: preset ?? fallbackPreset ?? DEFAULT_COLOR_SCHEME.preset,
   }
 }
 
@@ -50,41 +26,13 @@ export function applyColorSchemePatch(
   current: ColorScheme,
   patch: ColorSchemePatch | undefined,
 ): ColorScheme {
-  return normalizeColorScheme({
-    ...current,
-    ...patch,
-    custom: {
-      light: { ...current.custom.light, ...patch?.custom?.light },
-      dark: { ...current.custom.dark, ...patch?.custom?.dark },
-    },
-  })
+  return normalizeColorScheme({ ...current, ...patch })
 }
 
 export function resolveSchemeColors(
   scheme: ColorScheme,
 ): Readonly<Record<ResolvedTheme, ThemeColors>> {
-  if (scheme.preset === 'custom') return scheme.custom
   return COLOR_PRESET_COLORS[scheme.preset] ?? COLOR_PRESET_COLORS.horizon
-}
-
-/** Editing a preset starts with both of its palettes; later edits patch only one channel. */
-export function customColorPatch(
-  scheme: ColorScheme,
-  mode: ResolvedTheme,
-  channel: keyof ThemeColors,
-  color: string,
-): ColorSchemePatch {
-  const colors = resolveSchemeColors(scheme)
-  return {
-    preset: 'custom',
-    custom: {
-      ...(scheme.preset === 'custom' ? {} : colors),
-      [mode]: {
-        ...(scheme.preset === 'custom' ? {} : colors[mode]),
-        [channel]: color,
-      },
-    },
-  }
 }
 
 function rgb(hex: string): readonly number[] {
@@ -126,7 +74,7 @@ function readableTone(candidate: string, backgrounds: readonly string[], minimum
   return endpoint
 }
 
-/** Keep the user's three colors exact and derive the surrounding interface from them. */
+/** Derive cohesive surface, glass, border, and contrast-verified foreground tokens from a preset. */
 export function themeColorVariables(
   colors: ThemeColors,
   mode: ResolvedTheme,
@@ -135,20 +83,18 @@ export function themeColorVariables(
   const darkSurface = luminance(surface) < 0.25
   const black = '#000000'
   const white = '#FFFFFF'
-  // Keep all control surfaces on the same side of the readable foreground threshold.
-  // Otherwise a mid-gray custom surface can produce panels needing opposite text colors.
   const controlEndpoint =
     contrastRatio(black, surface) > contrastRatio(white, surface) ? black : white
   const readableSurface = (color: string) => readableTone(color, [controlEndpoint], 4.5)
   const raised = readableSurface(
-    darkSurface ? mix(surface, white, 0.1) : mix(surface, white, 0.9),
+    darkSurface ? mix(surface, white, 0.09) : mix(surface, white, 0.92),
   )
-  const soft = readableSurface(mix(surface, darkSurface ? black : text, darkSurface ? 0.16 : 0.03))
-  const selected = readableSurface(mix(surface, accent, darkSurface ? 0.16 : 0.095))
+  const soft = readableSurface(mix(surface, darkSurface ? black : text, darkSurface ? 0.18 : 0.035))
+  const selected = readableSurface(mix(surface, accent, darkSurface ? 0.17 : 0.09))
   const glassSurface = mix(
     surface,
     darkSurface ? white : black,
-    mode === 'dark' ? 0.2 : 0.28,
+    mode === 'dark' ? 0.18 : 0.24,
   )
   const backgrounds = [surface, raised, soft, selected, glassSurface]
   const accentInk = readableTone(surface, [accent], 4.5)
@@ -164,7 +110,7 @@ export function themeColorVariables(
     '--surface-raised': raised,
     '--surface-soft': soft,
     '--selected': selected,
-    '--border': mix(surface, text, darkSurface ? 0.18 : 0.13),
+    '--border': mix(surface, text, darkSurface ? 0.18 : 0.12),
     '--control-ink': controlInk,
     '--muted': readableTone(mix(text, surface, 0.36), backgrounds, 4.5),
     '--accent-ink': accentInk,
@@ -173,7 +119,7 @@ export function themeColorVariables(
     '--danger-surface': dangerSurface,
     '--shadow-color': shadowColor,
     '--shadow': 'none',
-    '--scene-control': `rgb(${rgb(surface).join(' ')} / ${mode === 'dark' ? 92 : 88}%)`,
+    '--scene-control': `rgb(${rgb(surface).join(' ')} / ${mode === 'dark' ? 88 : 86}%)`,
     '--workspace-ink': controlInk,
     '--workspace-focus': focus,
   }

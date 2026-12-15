@@ -1,4 +1,3 @@
-import { repairWorkspaceNodes } from '../features/workspace/startup'
 import {
   prepareStartupPaging,
   setStartupPage,
@@ -8,6 +7,7 @@ import {
   readStartupLinks,
   renderStartupLinks,
 } from '../features/quick-links/services/startup-links'
+import { DEFAULT_QUICK_LINKS } from '../shared/constants/default-links'
 import { formatDate, formatTime } from '../shared/utils/date-format'
 import {
   getEngine,
@@ -52,6 +52,7 @@ function replayPointer(type: string, event: PointerEvent, target: EventTarget = 
 }
 
 const settings = window.__tmtStartupSettings
+const layoutMode = settings?.layoutMode ?? 'centered'
 const cachedLinks = readStartupLinks()
 const images: Record<string, string | undefined> = Object.create(null)
 for (const item of (cachedLinks ?? []).flatMap((item) =>
@@ -70,15 +71,19 @@ window.__tmtFirstFrame = {
 }
 const now = new Date()
 root.dataset.startupTime = now.toISOString()
+root.dataset.layoutMode = layoutMode
+const appShell = query<HTMLElement>('.new-tab')
+if (appShell) appShell.dataset.layoutMode = layoutMode
+
 function hidden(selector: string, value: boolean) {
   const element = query(selector)
   if (element) element.hidden = value
 }
 if (settings) {
+  hidden('.hero-time-group', !settings.showClock && !settings.showDate)
   hidden('[data-startup-widget="clock"]', !settings.showClock)
   hidden('[data-startup-widget="date"]', !settings.showDate)
   hidden('[data-startup-widget="search"]', !settings.showSearch)
-  repairWorkspaceNodes(document, settings.workspaceLayout)
   hidden('.clock-period', settings.clockFormat !== '12h')
   hidden('.clock', !settings.showClock)
   hidden('.date-display', !settings.showDate)
@@ -104,8 +109,14 @@ trigger?.setAttribute('aria-label', `搜索引擎：${engine.name}`)
 const engineName = trigger?.querySelector('span')
 if (engineName) engineName.textContent = engine.name
 const links = query('.quick-links')
-if (links && cachedLinks) links.innerHTML = renderStartupLinks(cachedLinks)
-if (links) prepareStartupPaging(links)
+if (links) {
+  if (cachedLinks) {
+    links.innerHTML = renderStartupLinks(cachedLinks, true, layoutMode)
+  } else if (layoutMode === 'dashboard') {
+    links.innerHTML = renderStartupLinks(DEFAULT_QUICK_LINKS, true, 'dashboard')
+  }
+  if (layoutMode === 'centered') prepareStartupPaging(links)
+}
 const scene = query('.scene-image')
 if (scene && settings) {
   const background = settings.background
@@ -174,8 +185,6 @@ onDocument('input', (event) => {
   updateSearchHint(event.target)
 })
 
-// Resolve by item ID on replay: authoritative links or cached icons can replace
-// the static markup before the deferred grid takes ownership of the request.
 function findShortcutTrigger(itemId: string): HTMLElement | null {
   const item = [...document.querySelectorAll<HTMLElement>('.quick-links [data-item-id]')].find(
     (item) => item.dataset.itemId === itemId,
@@ -222,7 +231,6 @@ onDocument(
         event.preventDefault()
       return
     }
-    // Preventing the key's native default also prevents a duplicate contextmenu.
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
       if (!event.repeat) queueShortcutMenu(event)
       return
@@ -250,7 +258,6 @@ onDocument(
     const action = quickAccessKey(event)
     if (action === 'open') {
       event.preventDefault()
-      // Click reaches React's committed handler even before passive hotkeys install.
       enqueue(() => {
         if (!query('dialog[open]')) query<HTMLButtonElement>('.quick-access-trigger')?.click()
       })
@@ -264,8 +271,6 @@ onDocument(
   },
   true,
 )
-// A press can begin on the static links and cross the drag threshold after hydration.
-// Preserve that native sequence so the interactive grid receives its original start.
 onDocument(
   'pointerdown',
   (start) => {

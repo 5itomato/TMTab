@@ -9,12 +9,19 @@ import './shortcut-form.css'
 
 interface Props {
   readonly folder?: QuickLinkFolder
+  readonly noun?: string
   readonly onSubmit: (title: string, appearance: ShortcutAppearance) => Promise<void>
   readonly onAppearancePreview?: (appearance: ShortcutAppearance) => void
   readonly onClose: () => void
 }
 
-export function FolderFormDialog({ folder, onSubmit, onClose, onAppearancePreview }: Props) {
+export function FolderFormDialog({
+  folder,
+  noun = '文件夹',
+  onSubmit,
+  onClose,
+  onAppearancePreview,
+}: Props) {
   const [appearance, setAppearance] = useState(() => normalizeShortcutAppearance(folder))
   const [colorValid, setColorValid] = useState(true)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
@@ -24,7 +31,7 @@ export function FolderFormDialog({ folder, onSubmit, onClose, onAppearancePrevie
   const submit = async (event: FormEvent) => {
     event.preventDefault()
     if (saving || !colorValid) return
-    if (!title.trim()) return setError('请输入文件夹名称')
+    if (!title.trim()) return setError(`请输入${noun}名称`)
     setSaving(true)
     setError(null)
     try {
@@ -38,7 +45,7 @@ export function FolderFormDialog({ folder, onSubmit, onClose, onAppearancePrevie
   return (
     <Dialog
       open
-      title={folder ? '编辑文件夹' : '新建文件夹'}
+      title={folder ? `编辑${noun}` : `新建${noun}`}
       className="shortcut-editor folder-editor"
       dismissible={!saving}
       onClose={() => {
@@ -55,7 +62,7 @@ export function FolderFormDialog({ folder, onSubmit, onClose, onAppearancePrevie
           <fieldset className="form-fields shortcut-editor-layout" disabled={saving}>
             <div className="shortcut-editor-main">
               <label className="field-label" htmlFor="folder-title">
-                文件夹名称
+                {noun}名称
               </label>
               <input
                 id="folder-title"
@@ -133,7 +140,7 @@ export function FolderFormDialog({ folder, onSubmit, onClose, onAppearancePrevie
               className="button button-primary"
               disabled={saving || !colorValid}
             >
-              {saving ? '正在保存…' : folder ? '保存修改' : '新建文件夹'}
+              {saving ? '正在保存…' : folder ? '保存修改' : `新建${noun}`}
             </button>
           </div>
         </div>

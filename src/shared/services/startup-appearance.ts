@@ -4,7 +4,6 @@ import type { ActiveSettings, Settings } from '../types/settings'
 import { fontFamilyStack } from '../utils/font-family'
 import { applyDocumentTheme, resolveTheme } from './document-theme'
 import { asRecord, normalizeBaseSettings } from './settings-base-model'
-import { workspaceVariables } from '@/features/workspace/registry'
 import { applyStyleVariables } from './document-appearance'
 
 export const STARTUP_CACHE_KEY = 'tmt_startup_v1'
@@ -34,7 +33,9 @@ export function cacheStartupSettings(settings: Settings): void {
 
 export function applyStartupAppearance(settings = readStartupSettings() ?? DEFAULT_SETTINGS): void {
   applyDocumentTheme(settings.colorScheme, resolveTheme(settings.theme), settings.themeStyle)
-  const style = document.documentElement.style
+  const root = document.documentElement
+  root.dataset.layoutMode = settings.layoutMode
+  const style = root.style
   if (settings.uiFontFamily) {
     style.setProperty('--font-ui', fontFamilyStack(settings.uiFontFamily, 'ui'))
   } else {
@@ -45,8 +46,5 @@ export function applyStartupAppearance(settings = readStartupSettings() ?? DEFAU
   } else {
     style.removeProperty('--font-clock')
   }
-  applyStyleVariables(style, {
-    ...appearanceVariables(settings),
-    ...workspaceVariables(settings.workspaceLayout),
-  })
+  applyStyleVariables(style, appearanceVariables(settings))
 }

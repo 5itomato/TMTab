@@ -1,43 +1,39 @@
-import { LayoutSettings } from '@/features/workspace/components/LayoutSettings'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { HardDrive, Monitor, Palette } from 'lucide-react'
 import { Dialog } from '@/shared/components/Dialog'
 import { Disclosure } from '@/shared/components/Disclosure'
 import { useSettings } from '@/shared/contexts/SettingsContext'
+import { LayoutModeSettings } from './LayoutModeSettings'
 import { ThemeSelector } from './ThemeSelector'
 import { ColorSchemeSettings } from './ColorSchemeSettings'
 import { BackgroundSettings } from './BackgroundSettings'
-import { AppearanceSettings } from './AppearanceSettings'
 import { WidgetToggles } from './WidgetToggles'
 import { ClockSettings } from './ClockSettings'
 import { SearchSettings } from './SearchSettings'
 import { FontSettings } from './FontSettings'
 import { SettingsSaveStatus } from './SettingsSaveStatus'
+import { WeatherSettingsLoader } from '@/features/weather/components/WeatherSettingsLoader'
 import { BackupSettings } from '@/features/backup/components/BackupSettings'
 import { BookmarkImportSection } from '@/features/bookmarks/components/BookmarkImportSection'
-import type {
-  AppearancePreview,
-  BackgroundSettings as BackgroundSettingsType,
-} from '@/shared/types/settings'
+import type { BackgroundSettings as BackgroundSettingsType } from '@/shared/types/settings'
 import './settings-panel.css'
 
 export interface SettingsPanelProps {
   readonly open: boolean
   readonly onClose: () => void
-  readonly onAdjustLayout: () => void
   readonly onBackgroundPreview: (preview: Partial<BackgroundSettingsType> | null) => void
-  readonly onAppearancePreview: (preview: AppearancePreview | null) => void
+  readonly onCardOpacityPreview: (opacity: number | null) => void
 }
 
 const TABS = [
-  { id: 'appearance', label: '外观', Icon: Palette, description: '让每次打开，都合你心意。' },
+  { id: 'appearance', label: '外观', Icon: Palette, description: '选择布局、明暗与精选配色。' },
   {
     id: 'display',
     label: '显示',
     Icon: Monitor,
-    description: '按自己的习惯，安排搜索与常用内容。',
+    description: '控制页面模块、天气、搜索引擎与时间格式。',
   },
-  { id: 'data', label: '数据', Icon: HardDrive, description: '带走你的设置，收藏更多常去的网站。' },
+  { id: 'data', label: '数据', Icon: HardDrive, description: '备份恢复设置，或从书签导入网站。' },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -45,18 +41,33 @@ export function SettingsPanel({
   open,
   onClose,
   onBackgroundPreview,
-  onAppearancePreview,
-  onAdjustLayout,
+  onCardOpacityPreview,
 }: SettingsPanelProps) {
-  const { error, isSaving, retry } = useSettings()
+  const { settings, error, isSaving, retry } = useSettings()
   const [activeTab, setActiveTab] = useState<TabId>('appearance')
   const [restoring, setRestoring] = useState(false)
+  const [weatherOpen, setWeatherOpen] = useState(false)
   const [weatherConfigRequest, setWeatherConfigRequest] = useState(0)
+  const weatherAnchor = useRef<HTMLDivElement>(null)
+
   const selectTab = (id: TabId) => {
     setActiveTab(id)
     onBackgroundPreview(null)
-    onAppearancePreview(null)
+    onCardOpacityPreview(null)
   }
+
+  useEffect(() => {
+    if (!weatherConfigRequest) return
+    const frame = requestAnimationFrame(() => {
+      const anchor = weatherAnchor.current
+      anchor?.scrollIntoView({
+        block: 'start',
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
+      anchor?.querySelector<HTMLElement>('.disclosure-trigger')?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [weatherConfigRequest])
 
   return (
     <Dialog
@@ -138,11 +149,15 @@ export function SettingsPanel({
           {activeTab === 'appearance' && (
             <>
               <section className="settings-section">
+                <h3>布局模式</h3>
+                <LayoutModeSettings onOpacityPreview={onCardOpacityPreview} />
+              </section>
+              <section className="settings-section">
                 <h3>明暗模式</h3>
                 <ThemeSelector />
               </section>
               <section className="settings-section">
-                <h3>主题预设</h3>
+                <h3>精选配色</h3>
                 <ColorSchemeSettings />
               </section>
               <section className="settings-section">
@@ -154,9 +169,6 @@ export function SettingsPanel({
                   <FontSettings />
                 </Disclosure>
               </section>
-              <section className="settings-section">
-                <AppearanceSettings onPreview={onAppearancePreview} />
-              </section>
             </>
           )}
           {activeTab === 'display' && (
@@ -164,14 +176,25 @@ export function SettingsPanel({
               <section className="settings-section">
                 <h3>页面内容</h3>
                 <WidgetToggles
-                  onConfigureWeather={() => setWeatherConfigRequest((current) => current + 1)}
+                  onConfigureWeather={() => {
+                    setWeatherOpen(true)
+                    setWeatherConfigRequest((current) => current + 1)
+                  }}
                 />
               </section>
-              <section className="settings-section">
-                <LayoutSettings
-                  onAdjustLayout={onAdjustLayout}
-                  weatherConfigRequest={weatherConfigRequest}
-                />
+              <section className="settings-section" ref={weatherAnchor}>
+                <Disclosure
+                  title="天气配置"
+                  description={
+                    settings.weather.enabled && settings.weather.city
+                      ? settings.weather.city.name
+                      : '默认关闭'
+                  }
+                  open={weatherOpen}
+                  onOpenChange={setWeatherOpen}
+                >
+                  {weatherOpen && <WeatherSettingsLoader />}
+                </Disclosure>
               </section>
               <section className="settings-section">
                 <SearchSettings />

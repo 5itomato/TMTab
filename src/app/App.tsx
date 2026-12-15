@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { useSettings } from '@/shared/contexts/SettingsContext'
+import { LayoutModeButton } from '@/shared/components/LayoutModeButton'
 import { SettingsGearButton } from '@/shared/components/SettingsGearButton'
 import { ThemeModeButton } from '@/shared/components/ThemeModeButton'
 import { QuickAccessLauncher } from '@/features/quick-access/components/QuickAccessLauncher'
@@ -8,80 +9,51 @@ import { BackgroundLayer } from '@/features/background'
 import { Clock, DateDisplay } from '@/features/clock'
 import { SearchBar } from '@/features/search'
 import { QuickLinksGrid } from '@/features/quick-links'
-import { LayoutAdjustmentLoader } from '@/features/workspace/components/LayoutAdjustmentLoader'
 import { WeatherWidgetLoader } from '@/features/weather/components/WeatherWidgetLoader'
-import { WORKSPACE_WIDGETS, workspaceVariables } from '@/features/workspace/registry'
-import type { WorkspaceWidgetId, WorkspaceZone } from '@/features/workspace/types'
 import { SettingsPanel } from '@/features/settings'
 import { appearanceVariables } from '@/shared/constants/appearance'
 import { applyStyleVariables } from '@/shared/services/document-appearance'
-import type { AppearancePreview, BackgroundSettings } from '@/shared/types/settings'
+import type { BackgroundSettings } from '@/shared/types/settings'
 
 export function App() {
   const { settings, isLoading, error, retry } = useSettings()
-  const [adjustingLayout, setAdjustingLayout] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [backgroundPreview, setBackgroundPreview] = useState<Partial<BackgroundSettings> | null>(
     null,
   )
-  const [appearancePreview, setAppearancePreview] = useState<AppearancePreview | null>(null)
+  const [cardOpacityPreview, setCardOpacityPreview] = useState<number | null>(null)
 
   useLayoutEffect(() => {
-    const variables = appearanceVariables(
-      { ...settings, background: { ...settings.background, ...backgroundPreview } },
-      appearancePreview,
-    )
-    applyStyleVariables(document.documentElement.style, {
-      ...variables,
-      ...workspaceVariables(settings.workspaceLayout),
-      '--workspace-weather-size': `${settings.workspaceLayout.weather.size}px`,
-      '--workspace-weather-opacity': String(settings.workspaceLayout.weather.opacity),
+    const root = document.documentElement
+    root.dataset.layoutMode = settings.layoutMode
+    const variables = appearanceVariables({
+      background: {
+        ...settings.background,
+        ...backgroundPreview,
+      },
+      centeredCardOpacity: cardOpacityPreview ?? settings.centeredCardOpacity,
+      centeredCardBlur: settings.centeredCardBlur,
     })
-  }, [settings, backgroundPreview, appearancePreview])
+    applyStyleVariables(root.style, variables)
+  }, [
+    settings.layoutMode,
+    settings.background,
+    settings.centeredCardOpacity,
+    settings.centeredCardBlur,
+    backgroundPreview,
+    cardOpacityPreview,
+  ])
 
   const closeSettings = () => {
     setSettingsOpen(false)
     setBackgroundPreview(null)
-    setAppearancePreview(null)
+    setCardOpacityPreview(null)
   }
 
-  const renderWidget = (id: WorkspaceWidgetId, zone: WorkspaceZone) => {
-    const widget = WORKSPACE_WIDGETS.find((widget) => widget.id === id)!
-    return (
-      <div
-        key={id}
-        hidden={
-          !settings[widget.visibility] ||
-          (id === 'weather' && (isLoading || !settings.weather.enabled))
-        }
-        className={`workspace-widget${id === 'clock' ? ' clock-section' : ''}`}
-        data-startup-widget={id}
-        data-workspace-zone={zone}
-        aria-label={widget.label}
-      >
-        {id === 'clock' ? (
-          <Clock />
-        ) : id === 'date' ? (
-          <DateDisplay />
-        ) : id === 'search' ? (
-          <SearchBar />
-        ) : id === 'weather' ? (
-          !isLoading && settings.weather.enabled && settings.showWeather ? (
-            <WeatherWidgetLoader />
-          ) : null
-        ) : (
-          <QuickLinksGrid />
-        )}
-      </div>
-    )
-  }
-  const zoneWidgets = (zone: WorkspaceZone) =>
-    settings.workspaceLayout.order
-      .filter((id) => settings.workspaceLayout.zones[id] === zone)
-      .map((id) => renderWidget(id, zone))
+  const showWeatherWidget = !isLoading && settings.weather.enabled && settings.showWeather
 
   return (
-    <div className="new-tab">
+    <div className="new-tab" data-layout-mode={settings.layoutMode}>
       <a className="skip-link" href="#main-content">
         跳到主要内容
       </a>
@@ -99,6 +71,7 @@ export function App() {
           <span className="brand-name">TMTab</span>
         </div>
         <div className="header-actions">
+          <LayoutModeButton />
           <QuickAccessLauncher />
           <ThemeModeButton />
           <SettingsGearButton onClick={() => setSettingsOpen(true)} />
@@ -122,10 +95,54 @@ export function App() {
         )}
         <div className="home-stage">
           <div className="home-hero">
-            <div className="hero-content">{zoneWidgets('hero')}</div>
+            <div className="hero-content">
+              <div className="hero-time-group" hidden={!settings.showClock && !settings.showDate}>
+                <div
+                  hidden={!settings.showClock}
+                  className="workspace-widget clock-section"
+                  data-startup-widget="clock"
+                  aria-label="时间"
+                >
+                  <Clock />
+                </div>
+                <div
+                  hidden={!settings.showDate}
+                  className="workspace-widget"
+                  data-startup-widget="date"
+                  aria-label="日期"
+                >
+                  <DateDisplay />
+                </div>
+              </div>
+              <div
+                hidden={!showWeatherWidget}
+                className="workspace-widget"
+                data-startup-widget="weather"
+                aria-label="天气"
+              >
+                {showWeatherWidget ? <WeatherWidgetLoader /> : null}
+              </div>
+              <div
+                hidden={!settings.showSearch}
+                className="workspace-widget"
+                data-startup-widget="search"
+                aria-label="搜索框"
+              >
+                <SearchBar />
+              </div>
+            </div>
           </div>
           <div className="home-workspace">
-            <div className="widgets-layout">{zoneWidgets('workspace')}</div>
+            <div className="widgets-layout">
+              <div
+                hidden={!settings.showQuickLinks}
+                className="workspace-widget"
+                data-startup-widget="links"
+                aria-label="常用网站"
+              >
+                <QuickLinksGrid />
+              </div>
+            </div>
           </div>
         </div>
         {isLoading && (
@@ -135,17 +152,12 @@ export function App() {
         )}
       </main>
 
-      {adjustingLayout && <LayoutAdjustmentLoader onClose={() => setAdjustingLayout(false)} />}
       {settingsOpen && (
         <SettingsPanel
           open
           onClose={closeSettings}
           onBackgroundPreview={setBackgroundPreview}
-          onAppearancePreview={setAppearancePreview}
-          onAdjustLayout={() => {
-            closeSettings()
-            setAdjustingLayout(true)
-          }}
+          onCardOpacityPreview={setCardOpacityPreview}
         />
       )}
     </div>

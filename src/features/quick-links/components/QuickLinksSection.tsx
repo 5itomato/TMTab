@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
+import { useSettings } from '@/shared/contexts/SettingsContext'
 import { getQuickLinksFirstSnapshot, quickLinksResource } from '@/shared/services/app-data'
 import { renderStartupLinks } from '../services/startup-links'
 import { warmStartupIcons } from '../services/warm-startup-icons'
@@ -23,6 +24,7 @@ import {
 import '@/styles/quick-links.css'
 
 type Grid = (typeof import('./QuickLinksGrid'))['QuickLinksGrid']
+type DashboardGrid = (typeof import('./DashboardLinksGrid'))['DashboardLinksGrid']
 type Target = { readonly itemId: string } | { readonly action: string }
 type Interaction = (
   | {
@@ -73,7 +75,7 @@ function findTrigger(parent: HTMLElement, target: Target): HTMLElement | null {
     return item?.querySelector<HTMLElement>('.link-anchor') ?? null
   }
   return target.action === 'add-folder'
-    ? parent.querySelector<HTMLElement>('.quick-links-actions button')
+    ? parent.querySelector<HTMLElement>('.quick-links-actions button, .dash-toolbar-actions button')
     : parent.querySelector<HTMLElement>('[data-add-website]')
 }
 
@@ -91,7 +93,6 @@ function pointerInit(event: globalThis.PointerEvent): PointerEventInit {
   }
 }
 
-/** Native links are usable immediately; editing and dragging are installed on interaction. */
 function restorePageControlFocus(
   element: HTMLElement | null | undefined,
   previous: HTMLElement | null,
@@ -106,17 +107,21 @@ function restorePageControlFocus(
 }
 
 export function QuickLinksSection() {
+  const { settings } = useSettings()
+  const layoutMode = settings.layoutMode
   const snapshot = useSyncExternalStore(
     quickLinksResource.subscribe,
     quickLinksResource.getSnapshot,
     getQuickLinksFirstSnapshot,
   )
   const [iconRevision, setIconRevision] = useState(0)
-  const [firstMarkup] = useState(() =>
-    typeof document === 'undefined'
-      ? undefined
-      : document.querySelector('.quick-links[data-startup-links]')?.innerHTML,
-  )
+  const [firstState] = useState(() => ({
+    layoutMode,
+    markup:
+      typeof document === 'undefined'
+        ? undefined
+        : document.querySelector('.quick-links[data-startup-links]')?.innerHTML,
+  }))
   const [firstPageFocus] = useState(() =>
     typeof document === 'undefined'
       ? null
@@ -124,12 +129,17 @@ export function QuickLinksSection() {
   )
   const pageFocus = useRef(firstPageFocus)
   const paging = useRef<ShortcutPageLayout>({ page: 0, capacity: snapshot.value.length || 1 })
+  const usingFirstMarkup =
+    snapshot === getQuickLinksFirstSnapshot() &&
+    iconRevision === 0 &&
+    layoutMode === firstState.layoutMode &&
+    Boolean(firstState.markup)
   const html = useMemo(
     () =>
-      snapshot === getQuickLinksFirstSnapshot() && iconRevision === 0 && firstMarkup
-        ? firstMarkup
-        : renderStartupLinks(snapshot.value, iconRevision === 0),
-    [snapshot, iconRevision, firstMarkup],
+      usingFirstMarkup
+        ? firstState.markup!
+        : renderStartupLinks(snapshot.value, iconRevision === 0, layoutMode),
+    [snapshot, iconRevision, layoutMode, usingFirstMarkup, firstState.markup],
   )
   useEffect(() => {
     if (snapshot.isLoading) return
@@ -156,24 +166,42 @@ export function QuickLinksSection() {
   }, [html, snapshot.error])
   const errorMarkup = useMemo(() => ({ __html: html + failedMarkup }), [html])
   const [GridComponent, setGrid] = useState<Grid | null>(null)
+  const [DashboardComponent, setDashboard] = useState<DashboardGrid | null>(null)
   const [failed, setFailed] = useState(false)
   const section = useRef<HTMLElement>(null)
   const parent = useRef<HTMLElement | null>(null)
-  const module = useRef<Promise<Grid> | null>(null)
+  const gridModule = useRef<Promise<Grid> | null>(null)
+  const dashboardModule = useRef<Promise<DashboardGrid> | null>(null)
   const interaction = useRef<Interaction | null>(null)
   const stopGesture = useRef<(() => void) | null>(null)
   const stopClickSuppression = useRef<(() => void) | null>(null)
   const alive = useRef(true)
 
+  const activeInteractive = layoutMode === 'dashboard' ? DashboardComponent : GridComponent
+
+  // Load DashboardGrid automatically once hydrated into dashboard mode so full interactive features are ready.
+  useEffect(() => {
+    if (layoutMode !== 'dashboard' || DashboardComponent) return
+    dashboardModule.current ??= import('./DashboardLinksGrid').then(
+      (module) => module.DashboardLinksGrid,
+    )
+    void dashboardModule.current
+      .then((Component) => {
+        if (alive.current) setDashboard(() => Component)
+      })
+      .catch(() => {
+        if (alive.current) setFailed(true)
+      })
+  }, [layoutMode, DashboardComponent])
+
   useLayoutEffect(() => {
     const element = section.current
-    if (!element || GridComponent) return
+    if (!element || activeInteractive || layoutMode !== 'centered') return
     parent.current = element.parentElement
     const measure = () => {
-      const page =
-        html === firstMarkup
-          ? Number(element.querySelector<HTMLElement>('.shortcut-pager')?.dataset.page ?? 0)
-          : paging.current.page
+      const page = usingFirstMarkup
+        ? Number(element.querySelector<HTMLElement>('.shortcut-pager')?.dataset.page ?? 0)
+        : paging.current.page
       const previous = pageFocus.current
       paging.current = prepareStartupPaging(element, page)
       pageFocus.current = restorePageControlFocus(element, previous)
@@ -186,16 +214,17 @@ export function QuickLinksSection() {
     const card = grid?.querySelector('.link-anchor')
     for (const target of [viewport, grid, card]) if (target) observer?.observe(target)
     return () => observer?.disconnect()
-  }, [GridComponent, html, firstMarkup])
+  }, [activeInteractive, html, layoutMode, usingFirstMarkup])
 
   useLayoutEffect(() => {
+    if (layoutMode !== 'centered') return
     const element = section.current ?? parent.current?.querySelector<HTMLElement>('.quick-links')
     pageFocus.current = restorePageControlFocus(element, pageFocus.current)
   })
 
   useEffect(() => {
     const element = section.current
-    if (!element || GridComponent) return
+    if (!element || GridComponent || layoutMode !== 'centered') return
     const check = () => {
       if (!element.getClientRects().length) return
       const grid = element.querySelector('.links-grid')
@@ -206,8 +235,8 @@ export function QuickLinksSection() {
           grid.getBoundingClientRect().bottom <= element.getBoundingClientRect().bottom)
       )
         return
-      module.current ??= import('./QuickLinksGrid').then((module) => module.QuickLinksGrid)
-      void module.current
+      gridModule.current ??= import('./QuickLinksGrid').then((module) => module.QuickLinksGrid)
+      void gridModule.current
         .then((Grid) => {
           if (alive.current) setGrid(() => Grid)
         })
@@ -219,13 +248,12 @@ export function QuickLinksSection() {
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(check)
     observer.observe(element)
-    // Settings change CSS variables without changing the links snapshot or section height.
     const grid = element.querySelector('.links-grid')
     const card = element.querySelector('.link-anchor')
     if (grid) observer.observe(grid)
     if (card) observer.observe(card)
     return () => observer.disconnect()
-  }, [GridComponent, html, snapshot.value.length])
+  }, [GridComponent, html, snapshot.value.length, layoutMode])
 
   useEffect(() => {
     alive.current = true
@@ -238,27 +266,44 @@ export function QuickLinksSection() {
     }
   }, [])
 
-  const load = () => {
-    module.current ??= import('./QuickLinksGrid').then((module) => module.QuickLinksGrid)
-    return module.current
+  const loadCentered = () => {
+    gridModule.current ??= import('./QuickLinksGrid').then((module) => module.QuickLinksGrid)
+    return gridModule.current
+  }
+  const loadDashboard = () => {
+    dashboardModule.current ??= import('./DashboardLinksGrid').then(
+      (module) => module.DashboardLinksGrid,
+    )
+    return dashboardModule.current
   }
   const preload = () => {
-    void load().catch(() => undefined)
+    if (layoutMode === 'dashboard') void loadDashboard().catch(() => undefined)
+    else void loadCentered().catch(() => undefined)
   }
   const activate = (next: Interaction) => {
     interaction.current = next
     parent.current = section.current?.parentElement ?? null
-    void Promise.all([load(), quickLinksResource.ensureLoaded()])
-      .then(([Grid]) => {
-        if (alive.current) setGrid(() => Grid)
-      })
-      .catch(() => {
-        if (alive.current) setFailed(true)
-      })
+    if (layoutMode === 'dashboard') {
+      void Promise.all([loadDashboard(), quickLinksResource.ensureLoaded()])
+        .then(([Component]) => {
+          if (alive.current) setDashboard(() => Component)
+        })
+        .catch(() => {
+          if (alive.current) setFailed(true)
+        })
+    } else {
+      void Promise.all([loadCentered(), quickLinksResource.ensureLoaded()])
+        .then(([Grid]) => {
+          if (alive.current) setGrid(() => Grid)
+        })
+        .catch(() => {
+          if (alive.current) setFailed(true)
+        })
+    }
   }
 
   useEffect(() => {
-    if (!GridComponent || !parent.current || !interaction.current) return
+    if (!activeInteractive || !parent.current || !interaction.current) return
     const pending = interaction.current
     interaction.current = null
     if (pending.type === 'drag' && pending.canceled) return
@@ -270,10 +315,8 @@ export function QuickLinksSection() {
     if (pending.type === 'drag') {
       pending.replayed = true
       trigger.dispatchEvent(new PointerEvent('pointerdown', pending.start))
-      // Sensors have mounted before the replay; the first move crosses the same drag threshold.
       document.dispatchEvent(new PointerEvent('pointermove', pending.latest))
       if (pending.ended)
-        // Let dnd-kit commit activation; the controller waits for measured slots.
         terminalFrame = requestAnimationFrame(() => {
           if (!alive.current || pending.canceled) return
           document.dispatchEvent(new PointerEvent('pointerup', { ...pending.latest, buttons: 0 }))
@@ -289,7 +332,7 @@ export function QuickLinksSection() {
     return () => {
       if (terminalFrame !== undefined) cancelAnimationFrame(terminalFrame)
     }
-  }, [GridComponent])
+  }, [activeInteractive])
 
   const pointerDown = (event: ReactPointerEvent<HTMLElement>) => {
     const target = interactionTarget(event.target)
@@ -421,7 +464,7 @@ export function QuickLinksSection() {
   const readonlyGrid = (showError: boolean) => (
     <section
       ref={section}
-      className="quick-links"
+      className={layoutMode === 'dashboard' ? 'quick-links dashboard-links' : 'quick-links'}
       aria-label="常用网站"
       aria-busy="false"
       data-startup-links=""
@@ -489,6 +532,16 @@ export function QuickLinksSection() {
       dangerouslySetInnerHTML={showError ? errorMarkup : initialMarkup}
     />
   )
+
+  if (layoutMode === 'dashboard') {
+    return DashboardComponent ? (
+      <QuickLinksBoundary fallback={readonlyGrid(true)}>
+        <DashboardComponent />
+      </QuickLinksBoundary>
+    ) : (
+      readonlyGrid(failed)
+    )
+  }
 
   return GridComponent ? (
     <QuickLinksBoundary fallback={readonlyGrid(true)}>

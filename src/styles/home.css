@@ -153,7 +153,8 @@
   font-size: 10px;
   line-height: 1;
 }
-.mode-trigger {
+.mode-trigger,
+.layout-trigger {
   width: 44px;
   padding: 0;
 }
@@ -162,6 +163,13 @@
   display: none;
 }
 :root.dark .mode-icon-dark {
+  display: block;
+}
+.layout-icon-dashboard,
+:root[data-layout-mode='dashboard'] .layout-icon-centered {
+  display: none;
+}
+:root[data-layout-mode='dashboard'] .layout-icon-dashboard {
   display: block;
 }
 .home-stage {
@@ -177,12 +185,12 @@
   padding: 36px 40px 24px;
   border: 1px solid var(--glass-edge);
   border-radius: var(--ui-radius-xl);
-  background: color-mix(in srgb, var(--surface) var(--glass-alpha), transparent);
+  background: color-mix(in srgb, var(--surface) calc(var(--stage-opacity, 0.7) * 100%), transparent);
   box-shadow:
-    0 24px 80px rgb(11 29 44 / 16%),
-    0 2px 10px rgb(11 29 44 / 6%),
+    0 20px 64px rgb(11 24 38 / calc(var(--stage-opacity, 0.7) * 20%)),
+    0 2px 10px rgb(11 24 38 / calc(var(--stage-opacity, 0.7) * 8%)),
     inset 0 1px 0 var(--glass-top-highlight);
-  backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: var(--stage-backdrop, blur(var(--glass-blur)));
 }
 .home-stage:not(:has([data-startup-widget]:not([hidden]))) {
   display: none;

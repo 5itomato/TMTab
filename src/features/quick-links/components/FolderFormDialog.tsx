@@ -70,7 +70,7 @@ export function FolderFormDialog({
                 data-autofocus
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
-                placeholder="例如：工作、阅读、稍后再看"
+                placeholder="例如：工作、常用工具"
                 maxLength={80}
                 autoComplete="off"
                 required
@@ -85,7 +85,7 @@ export function FolderFormDialog({
                       id: folder?.id ?? 'preview',
                       order: 0,
                       children: folder?.children ?? [],
-                      title: title || '文件夹预览',
+                      title: title || `${noun}预览`,
                       ...appearance,
                     }}
                   />
@@ -95,7 +95,7 @@ export function FolderFormDialog({
                 {folder?.children.length ? (
                   <>包含 {folder.children.length} 个网站</>
                 ) : (
-                  '可添加网站，或拖入已有网站。'
+                  '可添加或拖入网站'
                 )}
               </p>
             </div>

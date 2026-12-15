@@ -18,6 +18,7 @@ export const DEFAULT_ACTIVE_SETTINGS: ActiveSettings = {
   showDate: true,
   showSearch: true,
   showQuickLinks: true,
+  useBrowserFavicon: false,
   clockFormat: '24h',
   dateFormat: 'full',
   searchEngine: 'google',

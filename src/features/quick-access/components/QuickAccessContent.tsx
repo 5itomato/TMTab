@@ -61,7 +61,7 @@ export default function QuickAccessContent({ onClose }: QuickAccessContentProps)
           className="quick-access-input"
           aria-label="搜索常用网站"
           aria-describedby={`${countId} ${helpId}`}
-          placeholder="网站名称、网址或文件夹"
+          placeholder="名称、网址或分组"
           value={query}
           maxLength={MAX_QUICK_ACCESS_QUERY}
           autoComplete="off"
@@ -108,8 +108,8 @@ export default function QuickAccessContent({ onClose }: QuickAccessContentProps)
           <button
             type="button"
             className="icon-button quick-access-clear"
-            aria-label="清除搜索"
-            title="清除搜索"
+            aria-label="清空搜索"
+            title="清空搜索"
             onClick={() => {
               setQuery('')
               setSelectedId(null)
@@ -195,9 +195,7 @@ export default function QuickAccessContent({ onClose }: QuickAccessContentProps)
       ) : (
         !isLoading && (
           <p className="quick-access-empty">
-            {query.trim()
-              ? '没有匹配的网站，试试名称、网址或文件夹名。'
-              : '先在常用网站中添加一个网站。'}
+            {query.trim() ? '未找到匹配网站。' : '暂无常用网站。'}
           </p>
         )
       )}

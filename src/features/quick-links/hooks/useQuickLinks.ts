@@ -23,6 +23,7 @@ interface UseQuickLinksResult {
     customIconFile?: File,
     containerId?: ContainerId,
     appearance?: Partial<ShortcutAppearance>,
+    autoIconSvg?: string,
   ) => Promise<string>
   readonly updateLink: (id: string, updates: QuickLinkPatch) => Promise<void>
   readonly addLinks: (
@@ -56,9 +57,10 @@ const addLink = (
   file?: File,
   containerId?: ContainerId,
   appearance?: Partial<ShortcutAppearance>,
+  autoIconSvg?: string,
 ) =>
   quickLinksResource.run(() =>
-    getQuickLinksService().addLink(title, url, file, containerId, appearance),
+    getQuickLinksService().addLink(title, url, file, containerId, appearance, autoIconSvg),
   )
 const updateLink = (id: string, patch: QuickLinkPatch) =>
   quickLinksResource.run(() => getQuickLinksService().updateLink(id, patch))

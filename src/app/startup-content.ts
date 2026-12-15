@@ -7,7 +7,6 @@ import {
   readStartupLinks,
   renderStartupLinks,
 } from '../features/quick-links/services/startup-links'
-import { DEFAULT_QUICK_LINKS } from '../shared/constants/default-links'
 import { formatDate, formatTime } from '../shared/utils/date-format'
 import {
   getEngine,
@@ -47,6 +46,8 @@ function onDocument<K extends keyof DocumentEventMap>(
 function query<T extends Element = HTMLElement>(selector: string): T | null {
   return document.querySelector<T>(selector)
 }
+const isSearchInput = (target: EventTarget | null): target is HTMLInputElement =>
+  target instanceof HTMLInputElement && target.matches('.search-input')
 function replayPointer(type: string, event: PointerEvent, target: EventTarget = document) {
   target.dispatchEvent(new PointerEvent(type, event))
 }
@@ -75,20 +76,21 @@ root.dataset.layoutMode = layoutMode
 const appShell = query<HTMLElement>('.new-tab')
 if (appShell) appShell.dataset.layoutMode = layoutMode
 
-function hidden(selector: string, value: boolean) {
-  const element = query(selector)
-  if (element) element.hidden = value
-}
 if (settings) {
-  hidden('.hero-time-group', !settings.showClock && !settings.showDate)
-  hidden('[data-startup-widget="clock"]', !settings.showClock)
-  hidden('[data-startup-widget="date"]', !settings.showDate)
-  hidden('[data-startup-widget="search"]', !settings.showSearch)
-  hidden('.clock-period', settings.clockFormat !== '12h')
-  hidden('.clock', !settings.showClock)
-  hidden('.date-display', !settings.showDate)
-  hidden('.search-form', !settings.showSearch)
-  hidden('[data-startup-widget="links"]', !settings.showQuickLinks)
+  for (const [selector, value] of [
+    ['.hero-time-group', !settings.showClock && !settings.showDate],
+    ['[data-startup-widget="clock"]', !settings.showClock],
+    ['[data-startup-widget="date"]', !settings.showDate],
+    ['[data-startup-widget="search"]', !settings.showSearch],
+    ['.clock-period', settings.clockFormat !== '12h'],
+    ['.clock', !settings.showClock],
+    ['.date-display', !settings.showDate],
+    ['.search-form', !settings.showSearch],
+    ['[data-startup-widget="links"]', !settings.showQuickLinks],
+  ] as const) {
+    const element = query(selector)
+    if (element) element.hidden = value
+  }
 }
 const clock = query<HTMLTimeElement>('.clock time')
 const date = query<HTMLTimeElement>('.date-display time')
@@ -109,44 +111,50 @@ trigger?.setAttribute('aria-label', `搜索引擎：${engine.name}`)
 const engineName = trigger?.querySelector('span')
 if (engineName) engineName.textContent = engine.name
 const links = query('.quick-links')
+const useBrowserFavicon = settings?.useBrowserFavicon ?? false
 if (links) {
   if (cachedLinks) {
-    links.innerHTML = renderStartupLinks(cachedLinks, true, layoutMode)
+    links.innerHTML = renderStartupLinks(cachedLinks, true, layoutMode, useBrowserFavicon)
   } else if (layoutMode === 'dashboard') {
-    links.innerHTML = renderStartupLinks(DEFAULT_QUICK_LINKS, true, 'dashboard')
+    const defaults = [...links.querySelectorAll<HTMLElement>('[data-item-id]')].map(
+      (el, order) => ({
+        kind: 'link' as const,
+        id: el.dataset.itemId ?? `default-${order}`,
+        title: el.querySelector('.link-title')?.textContent ?? '',
+        url: el.querySelector<HTMLAnchorElement>('a[href]')?.getAttribute('href') ?? '',
+        iconSource: 'auto' as const,
+        order,
+      }),
+    )
+    links.innerHTML = renderStartupLinks(defaults, true, 'dashboard', useBrowserFavicon)
   }
   if (layoutMode === 'centered') prepareStartupPaging(links)
 }
 const scene = query('.scene-image')
 if (scene && settings) {
-  const background = settings.background
-  const source = backgroundUrl
+  const bg = settings.background
   let image = scene.querySelector('img')
-  if (source) {
+  if (backgroundUrl) {
     if (!image) {
-      image = document.createElement('img')
-      image.alt = ''
-      image.decoding = 'sync'
-      image.fetchPriority = 'high'
+      image = Object.assign(document.createElement('img'), {
+        alt: '',
+        decoding: 'sync',
+        fetchPriority: 'high',
+      })
       scene.append(image)
     }
-    image.setAttribute('src', source)
+    image.setAttribute('src', backgroundUrl)
   } else image?.remove()
   const fill =
-    background.mode === 'solid'
-      ? background.solidColor
-      : background.mode === 'gradient'
-        ? `linear-gradient(${background.gradientDirection}deg, ${background.gradientFrom}, ${background.gradientTo})`
+    bg.mode === 'solid'
+      ? bg.solidColor
+      : bg.mode === 'gradient'
+        ? `linear-gradient(${bg.gradientDirection}deg,${bg.gradientFrom},${bg.gradientTo})`
         : ''
-  const filter =
-    background.blur || background.brightness !== 1
-      ? `blur(${background.blur}px) brightness(${background.brightness})`
-      : ''
-  const transform = background.blur ? 'scale(1.06)' : ''
   const style = [
     fill && `background:${fill}`,
-    filter && `filter:${filter}`,
-    transform && `transform:${transform}`,
+    (bg.blur || bg.brightness !== 1) && `filter:blur(${bg.blur}px) brightness(${bg.brightness})`,
+    bg.blur && 'transform:scale(1.06)',
   ]
     .filter(Boolean)
     .join(';')
@@ -175,12 +183,7 @@ onDocument('compositionend', () => {
   delete root.dataset.composing
 })
 onDocument('input', (event) => {
-  if (
-    ready() ||
-    !(event.target instanceof HTMLInputElement) ||
-    !event.target.matches('.search-input')
-  )
-    return
+  if (ready() || !isSearchInput(event.target)) return
   event.target.classList.toggle('url-input', Boolean(getHttpUrl(event.target.value)))
   updateSearchHint(event.target)
 })
@@ -223,12 +226,7 @@ onDocument(
   (event) => {
     if (ready() || event.defaultPrevented) return
     if (composing || event.isComposing || event.keyCode === 229) {
-      if (
-        event.key === 'Enter' &&
-        event.target instanceof HTMLInputElement &&
-        event.target.matches('.search-input')
-      )
-        event.preventDefault()
+      if (event.key === 'Enter' && isSearchInput(event.target)) event.preventDefault()
       return
     }
     if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
@@ -244,11 +242,7 @@ onDocument(
         return
       }
     }
-    if (
-      event.key === 'Escape' &&
-      event.target instanceof HTMLInputElement &&
-      event.target.matches('.search-input')
-    ) {
+    if (event.key === 'Escape' && isSearchInput(event.target)) {
       event.target.value = ''
       event.target.classList.remove('url-input')
       updateSearchHint(event.target)

@@ -124,10 +124,10 @@ function EngineEditor({
               placeholder="https://example.org/search?q={query}"
             />
             <p id="custom-engine-url-hint" className="field-hint">
-              在搜索网址的关键词位置填入一个 {'{query}'}，只支持不含账户信息的 HTTP/HTTPS 网址。
+              需包含一个 {'{query}'}，仅支持 HTTP/HTTPS 网址
             </p>
             <p id="custom-engine-destination" className="custom-engine-destination" role="status">
-              {hostname ? `搜索时打开：${hostname}` : '填写有效模板后显示目标网站。'}
+              {hostname ? `目标域名：${hostname}` : '输入有效模板后显示目标域名'}
             </p>
             <label className="field-label" htmlFor="custom-engine-shortcut">
               快捷指令（可选）
@@ -145,7 +145,7 @@ function EngineEditor({
               placeholder="例如：doc"
             />
             <p id="custom-engine-shortcut-hint" className="field-hint">
-              以字母开头，使用 1–12 位字母或数字；不区分大小写。输入 !doc 和关键词即可临时搜索。
+              1–12 位字母或数字，字母开头（如 !doc 关键词）
             </p>
           </fieldset>
         </div>
@@ -216,7 +216,7 @@ function EngineRemoval({
         <p>
           确认移除「{current.name}」（{getCustomSearchHostname(current.urlTemplate)}）？
         </p>
-        <p className="field-hint">移除时如果它是当前默认引擎，将同时改回 Google。</p>
+        <p className="field-hint">若为当前默认引擎，将自动切回 Google。</p>
         {error && (
           <p role="alert" className="form-error">
             {error}
@@ -282,9 +282,7 @@ export function CustomSearchEngines() {
       description={`${settings.customSearchEngines.length}/${MAX_CUSTOM_SEARCH_ENGINES}`}
     >
       <div className="custom-engines">
-        <p className="setting-hint">
-          添加常用的搜索网站，或用短指令临时切换。配置保存在本机，搜索时才打开目标网站。
-        </p>
+        <p className="setting-hint">最多添加 10 个自定义搜索网站，仅保存在本机。</p>
         {settings.customSearchEngines.length > 0 ? (
           <ul className="custom-engine-list">
             {settings.customSearchEngines.map((engine) => (
@@ -322,7 +320,7 @@ export function CustomSearchEngines() {
             ))}
           </ul>
         ) : (
-          <p className="field-hint">还没有自定义引擎。可以先添加一个搜索网站。</p>
+          <p className="field-hint">暂无自定义引擎</p>
         )}
         <button
           ref={addButton}
@@ -345,7 +343,7 @@ export function CustomSearchEngines() {
           添加引擎
         </button>
         {settings.customSearchEngines.length >= MAX_CUSTOM_SEARCH_ENGINES && (
-          <p className="field-hint">已保存 10 个引擎；移除一个后可继续添加。</p>
+          <p className="field-hint">已达上限（10 个），移除后可继续添加</p>
         )}
       </div>
       {editor && <EngineEditor selection={editor} onClose={close} />}

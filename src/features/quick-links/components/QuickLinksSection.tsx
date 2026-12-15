@@ -109,6 +109,7 @@ function restorePageControlFocus(
 export function QuickLinksSection() {
   const { settings } = useSettings()
   const layoutMode = settings.layoutMode
+  const useBrowserFavicon = settings.useBrowserFavicon
   const snapshot = useSyncExternalStore(
     quickLinksResource.subscribe,
     quickLinksResource.getSnapshot,
@@ -117,6 +118,7 @@ export function QuickLinksSection() {
   const [iconRevision, setIconRevision] = useState(0)
   const [firstState] = useState(() => ({
     layoutMode,
+    useBrowserFavicon,
     markup:
       typeof document === 'undefined'
         ? undefined
@@ -133,13 +135,14 @@ export function QuickLinksSection() {
     snapshot === getQuickLinksFirstSnapshot() &&
     iconRevision === 0 &&
     layoutMode === firstState.layoutMode &&
+    useBrowserFavicon === firstState.useBrowserFavicon &&
     Boolean(firstState.markup)
   const html = useMemo(
     () =>
       usingFirstMarkup
         ? firstState.markup!
-        : renderStartupLinks(snapshot.value, iconRevision === 0, layoutMode),
-    [snapshot, iconRevision, layoutMode, usingFirstMarkup, firstState.markup],
+        : renderStartupLinks(snapshot.value, iconRevision === 0, layoutMode, useBrowserFavicon),
+    [snapshot, iconRevision, layoutMode, useBrowserFavicon, usingFirstMarkup, firstState.markup],
   )
   useEffect(() => {
     if (snapshot.isLoading) return

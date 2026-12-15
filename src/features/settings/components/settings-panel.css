@@ -69,6 +69,54 @@
 .settings-panel .toggle-row-group + .toggle-row-group {
   border-top: 1px solid var(--ui-border);
 }
+.settings-panel .toggle-label-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.settings-panel .toggle-label-hint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.settings-panel .card-material-opacity {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.settings-panel .card-material-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.settings-panel .card-material-reset.text-button {
+  min-height: 32px;
+  padding-block: 4px;
+  margin: 0;
+}
+.settings-panel .card-material-blur {
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--ui-border) 72%, transparent);
+}
+.settings-panel .date-format-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.settings-panel .date-format-option {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 54px;
+  padding: 10px 12px;
+}
+.settings-panel .date-format-option input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
 .settings-panel .toggle-hint {
   display: flex;
   flex-wrap: wrap;
@@ -148,11 +196,15 @@
 @media (max-width: 420px) {
   .settings-panel .settings-tabs {
     gap: 4px;
-    padding-inline: 16px;
+    padding-inline: 12px;
   }
   .settings-panel .settings-tabs button {
-    gap: 6px;
-    padding-inline: 8px;
+    gap: 5px;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .settings-panel .date-format-grid {
+    grid-template-columns: 1fr;
   }
   .settings-panel .settings-content {
     padding: 24px 20px;

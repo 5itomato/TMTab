@@ -3,13 +3,13 @@ import type { LayoutMode } from './types'
 export const LAYOUT_MODES = [
   {
     id: 'centered',
-    label: '居中聚焦',
-    description: '留白通透，时间、搜索与常用入口居于视觉中心',
+    label: '居中式布局',
+    description: '时间、搜索与常用网站居中排布',
   },
   {
     id: 'dashboard',
-    label: '控制台',
-    description: '宽幅多栏卡片网格，顶部状态条与分组磁贴高效浏览',
+    label: '控制台布局',
+    description: '顶部状态栏搭配多栏卡片与分组',
   },
 ] as const
 
@@ -34,5 +34,5 @@ export function normalizeLayoutMode(value: unknown): LayoutMode {
 }
 
 export function layoutModeLabel(mode: LayoutMode): string {
-  return LAYOUT_MODES.find((entry) => entry.id === mode)?.label ?? '居中聚焦'
+  return LAYOUT_MODES.find((entry) => entry.id === mode)?.label ?? '居中式布局'
 }

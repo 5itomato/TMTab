@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { History, ImagePlus, Link2 } from 'lucide-react'
+import { History, ImagePlus, Link2, RefreshCw } from 'lucide-react'
 import { Dialog } from '@/shared/components/Dialog'
 import { Disclosure } from '@/shared/components/Disclosure'
+import { useSettings } from '@/shared/contexts/SettingsContext'
 import { historyFaviconUrl } from '@/features/history/services/history-service'
 import { SiteMark } from './SiteMark'
+import { fetchBrandLogoSvg } from '../services/brand-logo-service'
 import { HISTORY_SHORTCUT_URL, normalizeLinkUrl } from '../services/link-url'
 import { getLinkIconSource } from '../services/link-operations'
 import { normalizeShortcutAppearance } from '../services/shortcut-appearance'
@@ -23,6 +25,7 @@ interface LinkFormDialogProps {
     iconFile?: File | null,
     containerId?: ContainerId,
     appearance?: ShortcutAppearance,
+    autoIconSvg?: string | null,
   ) => Promise<void>
   readonly onAppearancePreview?: (appearance: ShortcutAppearance) => void
   readonly editLink?: QuickLink
@@ -39,6 +42,7 @@ export function LinkFormDialog({
   initialContainerId = null,
   onAppearancePreview,
 }: LinkFormDialogProps) {
+  const { settings } = useSettings()
   const [appearance, setAppearance] = useState(() => normalizeShortcutAppearance(editLink))
   const [colorValid, setColorValid] = useState(true)
   const [appearanceOpen, setAppearanceOpen] = useState(false)
@@ -47,6 +51,12 @@ export function LinkFormDialog({
   const [url, setUrl] = useState(editLink?.url ?? '')
   const [iconFile, setIconFile] = useState<File | null | undefined>()
   const [preview, setPreview] = useState<string | null>(null)
+  const [autoBrandSvg, setAutoBrandSvg] = useState<string | null | undefined>()
+  const [resolvedBrandUrl, setResolvedBrandUrl] = useState<string | null>(
+    editLink ? editLink.url : null,
+  )
+  const [fetchingBrand, setFetchingBrand] = useState(false)
+  const [brandMessage, setBrandMessage] = useState<string | null>(null)
   const [svgInput, setSvgInput] = useState('')
   const [svgPreview, setSvgPreview] = useState<string | null>(null)
   const [iconError, setIconError] = useState<string | null>(null)
@@ -61,16 +71,42 @@ export function LinkFormDialog({
   const fileInput = useRef<HTMLInputElement>(null)
   const iconSelection = useRef(0)
   const faviconRead = useRef<AbortController | null>(null)
-  const keepsSavedIcon = iconFile !== null && editLink && getLinkIconSource(editLink) === 'custom'
-  const canResetIcon = Boolean(
-    preview || keepsSavedIcon || svgInput || iconError || readingIcon || readingFavicon,
+  const brandRead = useRef<AbortController | null>(null)
+
+  const keepsSavedCustomIcon = Boolean(
+    iconFile !== null &&
+    autoBrandSvg === undefined &&
+    editLink &&
+    getLinkIconSource(editLink) === 'custom',
   )
+  const keepsSavedAutoSvg = Boolean(
+    iconFile === undefined &&
+    autoBrandSvg === undefined &&
+    editLink &&
+    editLink.iconSource === 'auto' &&
+    editLink.iconSvg,
+  )
+  const hasManualIcon = Boolean(preview || svgPreview || keepsSavedCustomIcon)
+  const canResetIcon = Boolean(
+    preview ||
+    keepsSavedCustomIcon ||
+    svgInput ||
+    iconError ||
+    readingIcon ||
+    readingFavicon ||
+    autoBrandSvg,
+  )
+
+  let normalizedCandidateUrl: string | undefined
   let faviconUrl: string | undefined
   try {
     const normalized = normalizeLinkUrl(url)
-    if (normalized !== HISTORY_SHORTCUT_URL) faviconUrl = historyFaviconUrl(normalized)
+    if (normalized !== HISTORY_SHORTCUT_URL) {
+      normalizedCandidateUrl = normalized
+      faviconUrl = historyFaviconUrl(normalized)
+    }
   } catch {
-    // A partially entered URL has no browser-cache candidate yet.
+    // A partially entered URL has no icon candidate yet.
   }
 
   const cancelFaviconRead = () => {
@@ -78,12 +114,22 @@ export function LinkFormDialog({
     faviconRead.current = null
   }
 
+  const cancelBrandRead = () => {
+    brandRead.current?.abort()
+    brandRead.current = null
+  }
+
   const changeUrl = (value: string) => {
     cancelFaviconRead()
+    cancelBrandRead()
     setUrl(value)
     setReadingFavicon(false)
+    setFetchingBrand(false)
     setFaviconMessage(null)
+    setBrandMessage(null)
     setFailedFavicon(null)
+    setResolvedBrandUrl(null)
+    if (!hasManualIcon) setAutoBrandSvg(undefined)
   }
 
   useEffect(
@@ -93,12 +139,116 @@ export function LinkFormDialog({
     [preview],
   )
 
-  const changeSvgInput = (value: string) => {
-    iconSelection.current += 1
+  // Automatically resolve HD brand logo when typing a URL without a manual custom icon.
+  useEffect(() => {
+    if (
+      !open ||
+      !normalizedCandidateUrl ||
+      hasManualIcon ||
+      resolvedBrandUrl === normalizedCandidateUrl
+    ) {
+      return
+    }
+    const targetUrl = normalizedCandidateUrl
+    const selection = iconSelection.current
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      brandRead.current?.abort()
+      brandRead.current = controller
+      setFetchingBrand(true)
+      void fetchBrandLogoSvg(targetUrl, controller.signal)
+        .then((result) => {
+          if (controller.signal.aborted || selection !== iconSelection.current) return
+          setResolvedBrandUrl(targetUrl)
+          if (result.kind === 'svg') {
+            setAutoBrandSvg(result.dataUri)
+            setBrandMessage('已匹配高清品牌 Logo')
+          } else if (result.kind === 'builtin') {
+            setAutoBrandSvg(null)
+            setBrandMessage('已匹配高清品牌 Logo')
+          } else {
+            setAutoBrandSvg(null)
+            setBrandMessage(null)
+          }
+        })
+        .catch(() => {
+          // Aborted or failed; fallback remains text or optional browser cache.
+        })
+        .finally(() => {
+          if (brandRead.current === controller) {
+            brandRead.current = null
+            setFetchingBrand(false)
+          }
+        })
+    }, 360)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+      if (brandRead.current === controller) {
+        brandRead.current = null
+        setFetchingBrand(false)
+      }
+    }
+  }, [open, normalizedCandidateUrl, hasManualIcon, resolvedBrandUrl])
+
+  const refreshBrandLogo = async () => {
+    if (!normalizedCandidateUrl || saving) return
+    const targetUrl = normalizedCandidateUrl
+    const selection = ++iconSelection.current
     cancelFaviconRead()
+    cancelBrandRead()
+    const controller = new AbortController()
+    brandRead.current = controller
     setReadingIcon(false)
     setReadingFavicon(false)
     setFaviconMessage(null)
+    setIconError(null)
+    setError(null)
+    setSvgInput('')
+    setSvgPreview(null)
+    setPreview(null)
+    setIconFile(undefined)
+    setFetchingBrand(true)
+    setBrandMessage(null)
+    try {
+      const result = await fetchBrandLogoSvg(targetUrl, controller.signal)
+      if (controller.signal.aborted || selection !== iconSelection.current) return
+      setResolvedBrandUrl(targetUrl)
+      if (result.kind === 'svg') {
+        setAutoBrandSvg(result.dataUri)
+        setBrandMessage('已获取高清品牌 Logo')
+      } else if (result.kind === 'builtin') {
+        setAutoBrandSvg(null)
+        setBrandMessage('已使用内置高清品牌 Logo')
+      } else {
+        setAutoBrandSvg(null)
+        setBrandMessage(
+          settings.useBrowserFavicon
+            ? '未找到品牌 Logo，将使用浏览器缓存图标'
+            : '未找到品牌 Logo，将使用文本图标',
+        )
+      }
+    } catch {
+      if (!controller.signal.aborted && selection === iconSelection.current) {
+        setBrandMessage('获取失败，将使用默认文本图标')
+      }
+    } finally {
+      if (brandRead.current === controller) {
+        brandRead.current = null
+        setFetchingBrand(false)
+      }
+    }
+  }
+
+  const changeSvgInput = (value: string) => {
+    iconSelection.current += 1
+    cancelFaviconRead()
+    cancelBrandRead()
+    setReadingIcon(false)
+    setReadingFavicon(false)
+    setFetchingBrand(false)
+    setFaviconMessage(null)
+    setBrandMessage(null)
     setSvgInput(value)
     setSvgPreview(null)
     setIconError(null)
@@ -114,13 +264,17 @@ export function LinkFormDialog({
   const selectIconFile = async (file: File) => {
     const selection = ++iconSelection.current
     cancelFaviconRead()
+    cancelBrandRead()
     setSvgInput('')
     setSvgPreview(null)
     setIconError(null)
     setError(null)
     setReadingIcon(false)
     setReadingFavicon(false)
+    setFetchingBrand(false)
     setFaviconMessage(null)
+    setBrandMessage(null)
+    setAutoBrandSvg(undefined)
     if (isSvgIconFile(file)) {
       setReadingIcon(true)
       try {
@@ -146,7 +300,7 @@ export function LinkFormDialog({
       ].includes(file.type) ||
       (!file.type && /\.ico$/i.test(file.name))
     if (!isRaster || file.size > 10 * 1024 * 1024) {
-      setIconError('请选择 10MB 以内的 JPEG、PNG、WebP、ICO 图片，或 64KB 以内的 SVG 图标')
+      setIconError('请选择 10 MB 以内的 JPEG、PNG、WebP、ICO 图片，或 64 KB 以内的 SVG')
       return
     }
     setIconFile(file)
@@ -156,33 +310,37 @@ export function LinkFormDialog({
   const selectFavicon = async () => {
     if (!faviconUrl || faviconRead.current || saving) return
     const selection = ++iconSelection.current
+    cancelBrandRead()
     const request = new AbortController()
     faviconRead.current = request
     setReadingFavicon(true)
     setReadingIcon(false)
+    setFetchingBrand(false)
     setFaviconMessage(null)
+    setBrandMessage(null)
     try {
       const file = await readCachedFavicon(faviconUrl, request.signal)
       if (request.signal.aborted || selection !== iconSelection.current) return
       const nextPreview = URL.createObjectURL(file)
       setIconFile(file)
       setPreview(nextPreview)
+      setAutoBrandSvg(undefined)
       setSvgInput('')
       setSvgPreview(null)
       setIconError(null)
       setError(null)
       setFailedFavicon(null)
-      setFaviconMessage('已选用缓存图标，保存后应用到快捷方式。')
+      setFaviconMessage('已选用浏览器缓存图标，保存后生效')
     } catch (reason) {
       if (request.signal.aborted || selection !== iconSelection.current) return
       const message =
         reason instanceof Error && reason.message.startsWith('浏览器图标缓存')
           ? reason.message
-          : '暂时无法读取网站图标'
+          : '无法读取浏览器缓存图标'
       setFaviconMessage(
-        preview || svgPreview || keepsSavedIcon
-          ? `${message}，已保留当前图标；可重试或上传图片。`
-          : `${message}，继续使用默认图标；可重试或上传图片。`,
+        preview || svgPreview || keepsSavedCustomIcon
+          ? `${message}，已保留当前图标`
+          : `${message}，将继续使用默认图标`,
       )
     } finally {
       if (faviconRead.current === request) {
@@ -195,10 +353,14 @@ export function LinkFormDialog({
   const clearIconDraft = (file: null | undefined) => {
     iconSelection.current += 1
     cancelFaviconRead()
+    cancelBrandRead()
     setReadingIcon(false)
     setReadingFavicon(false)
+    setFetchingBrand(false)
     setFaviconMessage(null)
+    setBrandMessage(null)
     setIconFile(file)
+    setAutoBrandSvg(file === null ? null : undefined)
     setPreview(null)
     setSvgInput('')
     setSvgPreview(null)
@@ -217,6 +379,8 @@ export function LinkFormDialog({
       iconSelection.current += 1
       faviconRead.current?.abort()
       faviconRead.current = null
+      brandRead.current?.abort()
+      brandRead.current = null
     },
     [open],
   )
@@ -242,13 +406,29 @@ export function LinkFormDialog({
             { type: 'image/svg+xml' },
           )
         : iconFile
+
       setSaving(true)
+      let finalAutoSvg = autoBrandSvg
+      const shouldResolveAutoBrand =
+        !submittedIcon &&
+        submittedIcon !== null &&
+        !keepsSavedCustomIcon &&
+        normalizedUrl !== HISTORY_SHORTCUT_URL &&
+        resolvedBrandUrl !== normalizedUrl
+
+      if (shouldResolveAutoBrand) {
+        cancelBrandRead()
+        const resolved = await fetchBrandLogoSvg(normalizedUrl)
+        finalAutoSvg = resolved.kind === 'svg' ? resolved.dataUri : null
+      }
+
       await onSubmit(
         title.trim(),
         normalizedUrl,
         submittedIcon,
         folders ? containerId : undefined,
         appearance,
+        submittedIcon ? undefined : finalAutoSvg,
       )
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : '保存失败，请重试')
@@ -256,6 +436,21 @@ export function LinkFormDialog({
       setSaving(false)
     }
   }
+
+  const effectivePreviewSvg =
+    autoBrandSvg !== undefined
+      ? (autoBrandSvg ?? undefined)
+      : keepsSavedCustomIcon || keepsSavedAutoSvg
+        ? editLink?.iconSvg
+        : undefined
+  const effectivePreviewSource = keepsSavedCustomIcon ? 'custom' : 'auto'
+  const statusNotice = readingFavicon
+    ? '正在读取浏览器缓存…'
+    : fetchingBrand
+      ? '正在匹配高清品牌 Logo…'
+      : (faviconMessage ??
+        brandMessage ??
+        (faviconUrl && failedFavicon === faviconUrl ? '浏览器缓存图标不可用' : ''))
 
   return (
     <Dialog
@@ -284,7 +479,7 @@ export function LinkFormDialog({
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={80}
-                placeholder="例如：我的博客"
+                placeholder="例如：GitHub"
                 required
                 autoComplete="off"
               />
@@ -379,8 +574,9 @@ export function LinkFormDialog({
                       <SiteMark
                         title={title}
                         url={url}
-                        assetId={keepsSavedIcon ? editLink.iconAssetId : undefined}
-                        svg={keepsSavedIcon ? editLink.iconSvg : undefined}
+                        assetId={keepsSavedCustomIcon ? editLink?.iconAssetId : undefined}
+                        svg={effectivePreviewSvg}
+                        iconSource={effectivePreviewSource}
                         previewUrl={svgPreview ?? preview}
                       />
                       <span className="link-title">{title || '网站预览'}</span>
@@ -397,13 +593,28 @@ export function LinkFormDialog({
                       <ImagePlus size={15} aria-hidden="true" />
                       上传图标
                     </button>
+                    {normalizedCandidateUrl && (
+                      <button
+                        type="button"
+                        className="button button-secondary button-small"
+                        disabled={fetchingBrand || readingFavicon}
+                        onClick={() => void refreshBrandLogo()}
+                      >
+                        <RefreshCw
+                          size={14}
+                          className={fetchingBrand ? 'weather-refresh-spin' : undefined}
+                          aria-hidden="true"
+                        />
+                        {fetchingBrand ? '获取中…' : '刷新图标'}
+                      </button>
+                    )}
                     {canResetIcon && (
                       <button
                         type="button"
                         className="text-button"
                         onClick={() => clearIconDraft(null)}
                       >
-                        使用默认图标
+                        恢复默认
                       </button>
                     )}
                   </div>
@@ -412,7 +623,7 @@ export function LinkFormDialog({
                       <button
                         type="button"
                         className="button button-secondary button-small"
-                        disabled={readingFavicon}
+                        disabled={readingFavicon || fetchingBrand}
                         onClick={(event) => {
                           event.preventDefault()
                           event.stopPropagation()
@@ -431,13 +642,12 @@ export function LinkFormDialog({
                         ) : (
                           <Link2 size={16} aria-hidden="true" />
                         )}
-                        {readingFavicon ? '读取中…' : '使用网站图标'}
+                        {readingFavicon ? '读取中…' : '使用浏览器缓存图标'}
                       </button>
-                      <span className="field-hint">来自浏览器缓存</span>
                     </div>
                   )}
                   <p className="shortcut-drop-hint">
-                    {draggingIcon ? '松开即可预览图标' : '也可拖入图片或 SVG'}
+                    {draggingIcon ? '松开以预览' : '支持拖入图片或 SVG，默认优先匹配品牌 Logo'}
                   </p>
                 </div>
                 <label className="sr-only" htmlFor="link-icon">
@@ -458,21 +668,16 @@ export function LinkFormDialog({
                 />
               </div>
               <p className="field-hint shortcut-icon-hint">
-                JPEG、PNG、WebP、ICO ≤10MB；SVG ≤64KB。
+                支持 PNG、JPG、WebP、ICO（≤ 10 MB）与 SVG（≤ 64 KB）
               </p>
-              {faviconUrl && (
+              {statusNotice && (
                 <p role="status" className="field-hint shortcut-favicon-status">
-                  {readingFavicon
-                    ? '正在读取浏览器缓存…'
-                    : (faviconMessage ??
-                      (failedFavicon === faviconUrl
-                        ? '缓存预览不可用，可重试或使用默认图标。'
-                        : ''))}
+                  {statusNotice}
                 </p>
               )}
               {readingIcon && (
                 <p role="status" className="field-hint">
-                  正在读取 SVG 图标…
+                  正在读取 SVG…
                 </p>
               )}
             </section>
@@ -496,7 +701,6 @@ export function LinkFormDialog({
             </Disclosure>
             <Disclosure
               title="粘贴 SVG 源码"
-              description="使用矢量图标"
               open={svgOpen || Boolean(iconError && svgInput.trim())}
               onOpenChange={(expanded) => {
                 if (expanded || !(iconError && svgInput.trim())) setSvgOpen(expanded)
@@ -524,7 +728,7 @@ export function LinkFormDialog({
                 spellCheck={false}
               />
               <p id="link-icon-svg-hint" className="field-hint">
-                粘贴后即可预览；清空后恢复之前选择的图标。
+                粘贴后实时预览，清空恢复原图标
               </p>
             </Disclosure>
           </fieldset>

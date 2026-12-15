@@ -22,13 +22,16 @@ import {
   FolderPlus,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
   UnfoldVertical,
 } from 'lucide-react'
 import { Dialog } from '@/shared/components/Dialog'
+import { useSettings } from '@/shared/contexts/SettingsContext'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { cn } from '@/shared/utils/cn'
 import { useQuickLinks } from '../hooks/useQuickLinks'
+import { fetchBrandLogoSvg } from '../services/brand-logo-service'
 import { useShortcutDrag, type ShortcutDrag, type ShortcutDrop } from '../hooks/useShortcutDrag'
 import { useGridMotion } from '../hooks/useGridMotion'
 import { findItem, findLinkLocation, getContainerItems } from '../services/link-operations'
@@ -162,8 +165,8 @@ function LinkGrid({
         {items.length === 0 && (
           <button type="button" className="empty-links" disabled={disabled} onClick={onAdd}>
             <Plus size={20} aria-hidden="true" />
-            <span>{containerId ? '拖入网站，或添加一个新网站' : '把常去的网站放在这里'}</span>
-            <span className="empty-link-action">{containerId ? '添加网站' : '添加第一个网站'}</span>
+            <span>{containerId ? '暂无网站' : '暂无常用网站'}</span>
+            <span className="empty-link-action">添加网站</span>
           </button>
         )}
       </div>
@@ -179,6 +182,7 @@ export function QuickLinksGrid({
   readonly initialCapacity?: number
 }) {
   const [historyOpen, setHistoryOpen] = useState(false)
+  const { settings } = useSettings()
   const {
     items,
     isLoading,
@@ -612,7 +616,7 @@ export function QuickLinksGrid({
       },
       {
         id: 'copy',
-        label: '复制链接',
+        label: '复制网址',
         icon: <Copy size={15} aria-hidden="true" />,
         disabled: !safeUrl,
         onSelect: () =>
@@ -621,9 +625,9 @@ export function QuickLinksGrid({
             void (async () => {
               try {
                 await navigator.clipboard.writeText(safeUrl)
-                setActionMessage('链接已复制')
+                setActionMessage('已复制网址')
               } catch {
-                setActionMessage('复制失败，请在编辑网站中复制网址。')
+                setActionMessage('复制失败，请在编辑网站中复制')
               }
             })()
           }),
@@ -634,6 +638,41 @@ export function QuickLinksGrid({
         icon: <Pencil size={15} aria-hidden="true" />,
         onSelect: () => selectMenuAction(() => editLink(menuItem)),
       },
+      ...(safeUrl
+        ? [
+            {
+              id: 'refresh-icon',
+              label: '刷新图标',
+              icon: <RefreshCw size={15} aria-hidden="true" />,
+              disabled: busy,
+              onSelect: () =>
+                selectMenuAction(() => {
+                  setActionError(null)
+                  setActionMessage('正在刷新图标…')
+                  void (async () => {
+                    try {
+                      const resolved = await fetchBrandLogoSvg(menuItem.url)
+                      await updateLink(menuItem.id, {
+                        autoIconSvg: resolved.kind === 'svg' ? resolved.dataUri : null,
+                      })
+                      setActionMessage(
+                        resolved.kind === 'none'
+                          ? settings.useBrowserFavicon
+                            ? '未找到品牌 Logo，已使用浏览器缓存图标'
+                            : '未找到品牌 Logo，已使用文本图标'
+                          : '已更新品牌图标',
+                      )
+                    } catch (reason) {
+                      setActionError(
+                        reason instanceof Error ? reason.message : '刷新图标失败，请重试',
+                      )
+                      setActionMessage(null)
+                    }
+                  })()
+                }),
+            },
+          ]
+        : []),
       ...orderingActions,
       {
         id: 'delete',
@@ -688,6 +727,7 @@ export function QuickLinksGrid({
     iconFile?: File | null,
     containerId: ContainerId = null,
     appearance?: ShortcutAppearance,
+    autoIconSvg?: string | null,
   ) => {
     if (form?.link) {
       const patch: QuickLinkPatch = {
@@ -695,13 +735,21 @@ export function QuickLinksGrid({
         ...(title !== form.link.title ? { title } : {}),
         ...(url !== form.link.url ? { url } : {}),
         ...(iconFile !== undefined ? { iconFile } : {}),
+        ...(iconFile === undefined && autoIconSvg !== undefined ? { autoIconSvg } : {}),
         ...(containerId !== form.containerId
           ? { containerId, expectedContainerId: form.containerId }
           : {}),
       }
       await updateLink(form.link.id, patch)
     } else {
-      const id = await addLink(title, url, iconFile ?? undefined, containerId, appearance)
+      const id = await addLink(
+        title,
+        url,
+        iconFile ?? undefined,
+        containerId,
+        appearance,
+        autoIconSvg ?? undefined,
+      )
       paging.current?.reveal(containerId ?? id)
     }
     setAppearancePreview(null)
@@ -1057,10 +1105,10 @@ export function QuickLinksGrid({
           <div className="dialog-content">
             <p className="dialog-copy">
               {deleteItem.kind === 'link'
-                ? `从常用网站中移除“${deleteItem.title}”？`
+                ? `确认从常用网站中移除「${deleteItem.title}」？`
                 : deleteItem.children.length
-                  ? `解散“${deleteItem.title}”后，其中的网站会按原顺序移回主页。`
-                  : `删除空文件夹“${deleteItem.title}”？`}
+                  ? `解散「${deleteItem.title}」后，其中的 ${deleteItem.children.length} 个网站将移回主页。`
+                  : `确认删除空文件夹「${deleteItem.title}」？`}
             </p>
             {deleteError && (
               <p role="alert" className="form-error">
@@ -1104,7 +1152,7 @@ export function QuickLinksGrid({
                   ? '正在处理…'
                   : deleteItem.kind === 'folder' && deleteItem.children.length
                     ? '解散文件夹'
-                    : '删除'}
+                    : '确认删除'}
               </button>
             </div>
           </div>

@@ -446,8 +446,12 @@ button.link-anchor {
   margin-left: calc(var(--shortcut-item-render-size) * -2 / 31);
 }
 .link-anchor > .site-mark > .mark-letter {
-  font-size: var(--shortcut-item-render-size);
+  font-size: calc(var(--shortcut-item-render-size) * 0.72);
   line-height: 1;
+}
+.link-anchor > .site-mark > .mark-letter.is-pair {
+  font-size: calc(var(--shortcut-item-render-size) * 0.54);
+  letter-spacing: -0.04em;
 }
 .shortcut-context-menu {
   position: fixed;

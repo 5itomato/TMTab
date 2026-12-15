@@ -37,17 +37,37 @@
   gap: 14px;
   overflow: visible;
 }
-/* Shared frosted bento card surface */
-[data-layout-mode='dashboard'] .hero-time-group,
-[data-layout-mode='dashboard'] [data-startup-widget='search'],
-[data-layout-mode='dashboard'] [data-startup-widget='weather'],
+/* Shared frosted bento card surface — isolated ::before backdrop prevents Chromium hover/focus seam */
+[data-layout-mode='dashboard']
+  :is(.hero-time-group, [data-startup-widget='search'], [data-startup-widget='weather']),
 .dash-group-card,
 .dash-empty-card {
+  --dash-radius: var(--ui-radius-lg);
+  position: relative;
+  isolation: isolate;
   border: 1px solid var(--dash-card-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--dash-card-bg);
+  border-radius: var(--dash-radius);
+  background: transparent;
   box-shadow: var(--dash-card-shadow);
-  backdrop-filter: blur(var(--glass-blur));
+}
+[data-layout-mode='dashboard']
+  :is(.hero-time-group, [data-startup-widget='search'], [data-startup-widget='weather'])::before,
+:is(
+  .dash-group-card,
+  .dash-empty-card,
+  .dashboard-links .dash-tile,
+  .dash-tile.dash-drag-overlay
+)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: calc(var(--dash-radius, 15px) - 1px);
+  background: var(--dash-card-bg);
+  backdrop-filter: var(--stage-backdrop, blur(var(--glass-blur)));
+  pointer-events: none;
+  transform: translateZ(0);
+  transition: background-color 140ms ease;
 }
 [data-layout-mode='dashboard'] .hero-time-group {
   order: 1;
@@ -84,12 +104,25 @@
 }
 [data-layout-mode='dashboard'] .search-form {
   width: 100%;
+  z-index: 1;
 }
 [data-layout-mode='dashboard'] .search-surface {
   height: 48px;
+  border-color: color-mix(in srgb, var(--border) 68%, transparent);
   border-radius: 12px;
   background: var(--dash-subtile-bg);
   box-shadow: none;
+}
+[data-layout-mode='dashboard'] .search-surface:hover {
+  background: var(--dash-subtile-bg-hover);
+  border-color: color-mix(in srgb, var(--focus) 38%, var(--border));
+}
+[data-layout-mode='dashboard'] .search-surface:focus-within {
+  background: var(--dash-search-bg-focus);
+  border-color: color-mix(in srgb, var(--focus) 52%, var(--border));
+}
+[data-layout-mode='dashboard'] .search-clear:hover {
+  background: color-mix(in srgb, var(--control-ink) 7%, transparent);
 }
 [data-layout-mode='dashboard'] .search-submit {
   flex: 0 0 38px;
@@ -116,16 +149,21 @@
 [data-layout-mode='dashboard'] .home-workspace {
   flex: 1 1 auto;
   min-height: 0;
+  overflow: visible;
 }
 [data-layout-mode='dashboard'] .widgets-layout {
+  width: calc(100% + 24px);
   max-width: none;
-  margin: 0;
-  padding: 2px 2px 16px;
+  margin: -6px -12px 0;
+  padding: 6px 12px 24px;
   gap: 16px;
+}
+[data-layout-mode='dashboard'] .main-content .widgets-layout > [data-startup-widget='links'] {
+  overflow: visible;
 }
 [data-layout-mode='dashboard'] .widgets-layout:has(> [data-startup-widget='links']:not([hidden])) {
   border-top: 0;
-  padding-top: 2px;
+  padding-top: 6px;
 }
 /* Dashboard Navigation Canvas */
 .dashboard-links {
@@ -152,8 +190,8 @@
 .dash-action-button {
   border: 1px solid var(--dash-card-border);
   background: var(--dash-card-bg);
-  box-shadow: var(--dash-card-shadow);
-  backdrop-filter: blur(14px);
+  box-shadow: var(--dash-tile-shadow);
+  backdrop-filter: var(--stage-backdrop, blur(var(--glass-blur)));
 }
 .dash-toolbar-heading h2 {
   margin: 0;
@@ -219,8 +257,8 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.05em;
-  box-shadow: var(--dash-card-shadow);
-  backdrop-filter: blur(12px);
+  box-shadow: var(--dash-tile-shadow);
+  backdrop-filter: var(--stage-backdrop, blur(var(--glass-blur)));
 }
 .dash-root-section,
 .dash-groups-section {
@@ -238,7 +276,7 @@
   padding: 14px;
   border: 1px dashed var(--dash-card-border);
   background: var(--dash-card-bg);
-  backdrop-filter: blur(14px);
+  backdrop-filter: var(--stage-backdrop, blur(var(--glass-blur)));
 }
 .dash-root-drop-hint {
   color: var(--muted);
@@ -260,6 +298,9 @@
 }
 .dashboard-links .dash-tile,
 .dash-tile.dash-drag-overlay {
+  --dash-radius: 15px;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -269,27 +310,40 @@
   min-height: 66px;
   padding: 11px 14px;
   border: 1px solid var(--dash-card-border);
-  border-radius: 15px;
-  background: var(--dash-card-bg);
+  border-radius: var(--dash-radius);
+  background: transparent;
   color: var(--control-ink);
   text-align: left;
   text-decoration: none;
-  box-shadow: var(--dash-card-shadow);
-  backdrop-filter: blur(var(--glass-blur));
-  transition: var(--ui-transition);
+  box-shadow: var(--dash-tile-shadow);
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 140ms var(--ui-ease);
 }
 .dashboard-links .dash-tile:hover {
-  background: var(--dash-card-bg-hover);
   border-color: var(--dash-card-border-hover);
+  box-shadow: var(--dash-tile-shadow-hover);
   transform: translateY(-1px);
+}
+.dashboard-links .dash-tile:hover::before {
+  background: var(--dash-card-bg-hover);
 }
 .dashboard-links .dash-tile:active {
   transform: translateY(0);
 }
-:root:not([data-shortcut-input='pointer']) .dashboard-links :is(.dash-tile, .dash-subtile):focus-visible {
+:root:not([data-shortcut-input='pointer'])
+  .dashboard-links
+  :is(.dash-tile, .dash-subtile):focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -2px;
+}
+:root:not([data-shortcut-input='pointer']) .dashboard-links .dash-tile:focus-visible::before {
   background: var(--dash-card-bg-hover);
+}
+:root:not([data-shortcut-input='pointer']) .dashboard-links .dash-subtile:focus-visible {
+  background: var(--dash-subtile-bg-hover);
 }
 .dash-tile-icon {
   display: inline-flex;
@@ -299,8 +353,8 @@
   width: 40px;
   height: 40px;
   border-radius: 11px;
-  border: 1px solid color-mix(in srgb, var(--border) 62%, transparent);
-  background: color-mix(in srgb, var(--surface-raised) 68%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: var(--dash-tile-icon-bg);
   overflow: hidden;
 }
 .dash-tile-icon.has-tint {
@@ -321,8 +375,11 @@
   object-fit: contain;
 }
 .dash-tile-icon > .site-mark > :is(.mark-zhihu, .mark-wikipedia, .mark-letter) {
-  font-size: 19px;
+  font-size: 17px;
   line-height: 1;
+}
+.dash-tile-icon > .site-mark > .mark-letter.is-pair {
+  font-size: 13px;
 }
 .dash-tile-meta {
   display: flex;
@@ -388,8 +445,10 @@
 }
 .dash-group-card.is-drop-over {
   border-color: var(--focus);
-  background: var(--dash-card-bg-hover);
   box-shadow: var(--ui-focus-ring), var(--dash-card-shadow);
+}
+.dash-group-card.is-drop-over::before {
+  background: var(--dash-card-bg-hover);
 }
 .dash-group-header {
   display: flex;
@@ -426,7 +485,11 @@
   flex-shrink: 0;
   padding: 1px 7px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--surface-soft) 75%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--surface-soft) calc(var(--stage-opacity, 0.7) * 80% + 12%),
+    transparent
+  );
   color: var(--muted);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -500,8 +563,15 @@
   width: 18px;
   height: 18px;
 }
-.dashboard-links .dash-subtile .dash-tile-icon > .site-mark > :is(.mark-zhihu, .mark-wikipedia, .mark-letter) {
-  font-size: 15px;
+.dashboard-links
+  .dash-subtile
+  .dash-tile-icon
+  > .site-mark
+  > :is(.mark-zhihu, .mark-wikipedia, .mark-letter) {
+  font-size: 14px;
+}
+.dashboard-links .dash-subtile .dash-tile-icon > .site-mark > .mark-letter.is-pair {
+  font-size: 11px;
 }
 .dashboard-links .dash-subtile .dash-tile-title {
   font-size: 13px;
@@ -573,6 +643,11 @@
 @media (max-width: 540px) {
   [data-layout-mode='dashboard'] .home-stage {
     gap: 12px;
+  }
+  [data-layout-mode='dashboard'] .widgets-layout {
+    width: calc(100% + 16px);
+    margin: -4px -8px 0;
+    padding: 4px 8px 20px;
   }
   [data-layout-mode='dashboard'] .hero-content {
     gap: 10px;

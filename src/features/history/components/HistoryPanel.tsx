@@ -111,7 +111,7 @@ export default function HistoryPanel({ onClose }: { readonly onClose: () => void
       title="历史记录"
       variant="drawer"
       className="history-panel"
-      description="找回最近访问的页面，将常用网站固定到主页。"
+      description="查看最近访问记录，可将网站固定到常用网站。"
     >
       <div className="history-search">
         <div className="history-search-control">
@@ -134,7 +134,7 @@ export default function HistoryPanel({ onClose }: { readonly onClose: () => void
               type="button"
               className="icon-button"
               onClick={clearQuery}
-              aria-label="清除搜索"
+              aria-label="清空搜索"
             >
               <X size={17} aria-hidden="true" />
             </button>
@@ -200,11 +200,7 @@ export default function HistoryPanel({ onClose }: { readonly onClose: () => void
               <History size={34} aria-hidden="true" />
             )}
             <h3 role="status">没有匹配的历史记录</h3>
-            <p>
-              {query
-                ? '试试更短的关键词，或清除搜索查看最近访问。'
-                : '浏览过的网站会出现在这里，方便你随时找回。'}
-            </p>
+            <p>{query ? '未找到匹配记录。' : '暂无浏览历史。'}</p>
             {query && (
               <button type="button" className="button button-secondary" onClick={clearQuery}>
                 查看全部记录
@@ -277,7 +273,7 @@ export default function HistoryPanel({ onClose }: { readonly onClose: () => void
       </div>
       <div className="history-footer">
         <ShieldCheck size={14} aria-hidden="true" />
-        <span>历史记录仅在本机查看，固定的网站会保存到快捷方式。</span>
+        <span>仅在本机读取，固定的网站将保存到常用网站。</span>
       </div>
     </Dialog>
   )

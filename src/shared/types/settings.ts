@@ -48,6 +48,7 @@ export interface Settings {
   readonly showDate: boolean
   readonly showSearch: boolean
   readonly showQuickLinks: boolean
+  readonly useBrowserFavicon: boolean
   readonly showWeather: boolean
   readonly weather: WeatherSettings
   readonly clockFormat: ClockFormat

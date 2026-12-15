@@ -99,11 +99,7 @@ export function ShortcutAppearanceControls({
           </div>
         ))}
       </div>
-      <p className="field-hint">
-        {context === 'folder'
-          ? '仅调整当前文件夹；留空保留主题背景，缩略图与文字独立缩放。'
-          : '仅调整当前网站；图标与文字独立缩放，外框尺寸保持不变。'}
-      </p>
+      <p className="field-hint">仅作用于当前项，不影响整体尺寸。</p>
     </div>
   )
 }

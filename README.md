@@ -1,6 +1,6 @@
 # TMTab
 
-TMTab 是极简、自适应、高可定制的 Chrome 新标签页扩展：支持**居中聚焦**与 **Homepage 风格控制台**双预设布局，精选「番茄 / 深海 / 墨岩」三套浅深配色，集成时间、单行天气、多引擎搜索、单层分组快捷方式与本机备份恢复。采用 Manifest V3、React 19、TypeScript、Vite 8 与 Tailwind CSS 3，无需后端。
+TMTab 是极简、自适应、高可定制的 Chrome 新标签页扩展：支持**居中式布局**与**控制台布局**双预设布局，统一调节卡片背景透明度与毛玻璃效果，提供「番茄 / 深海 / 墨岩」三套浅深配色，集成时间、单行天气、多引擎搜索、优先高清品牌 Logo 的分组快捷方式与本地 JSON 备份恢复。采用 Manifest V3、React 19、TypeScript、Vite 8 与 Tailwind CSS 3，无需后端。
 
 ## 安装
 

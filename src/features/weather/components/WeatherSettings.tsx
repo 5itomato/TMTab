@@ -94,7 +94,7 @@ export function WeatherSettings() {
           }
         }}
       >
-        <label htmlFor="weather-city-query">查找城市名称</label>
+        <label htmlFor="weather-city-query">城市名称</label>
         <div className="weather-search-row">
           <input
             id="weather-city-query"
@@ -102,7 +102,7 @@ export function WeatherSettings() {
             value={query}
             maxLength={120}
             autoComplete="off"
-            placeholder="输入城市名，例如 Berlin"
+            placeholder="输入城市名，如北京或 Berlin"
             onChange={(event) => {
               search.current?.abort()
               setSearching(false)
@@ -126,7 +126,7 @@ export function WeatherSettings() {
           {error}
         </p>
       )}
-      {searched && !cities.length && <p role="status">没有找到城市，请使用其他名称再试。</p>}
+      {searched && !cities.length && <p role="status">未找到匹配城市。</p>}
       {cities.length > 0 && (
         <ul className="weather-candidates" aria-label="城市候选">
           {cities.map((city) => (
@@ -184,10 +184,8 @@ export function WeatherSettings() {
       </div>
       <p className="field-hint">
         {settings.weather.updateMode === 'manual'
-          ? '手动模式只复用已有缓存，点击「获取天气」或「刷新」才请求。'
-          : '仅在页面可见且天气显示时检查缓存，最多每 60 分钟自动获取。'}
-        刷新有 60
-        秒冷却；关闭后停止请求并保留城市配置。布局中的「天气」只控制显示，启用后才允许联网。
+          ? '手动模式仅在点击刷新时请求，刷新冷却 60 秒。'
+          : '页面可见时每 60 分钟自动更新，手动刷新冷却 60 秒。'}
       </p>
       <button
         type="button"

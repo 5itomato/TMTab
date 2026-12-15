@@ -50,20 +50,28 @@ const DEFERRED_CLASSES = [
   'dash-root-drop-hint',
   'dash-group-actions',
   'dash-group-btn',
+  'page-notice',
+  'background-warning',
 ]
-const deferredSelector = new RegExp(`\\.(?:${DEFERRED_CLASSES.join('|')})(?![\\w-])`)
+const UNUSED_PREFLIGHT =
+  /^(?:abbr\b|blockquote|dl|dd|figure|hr|pre|samp|sub|sup|table|progress|summary|audio|canvas|embed|iframe|object|video|fieldset|legend|textarea|optgroup|dialog|ol|ul|menu|b|strong|small|code)\b|:?-moz-/
+const deferredSelector = new RegExp(
+  `(?:\\.(?:${DEFERRED_CLASSES.join('|')})(?![\\w-])|\\[data-page-edge\\b|input\\[type=['"]?(?:range|color)['"]?\\])`,
+)
 
 function firstScreenCss(source: string): string {
   const stylesheet = postcss.parse(source)
   stylesheet.walkDecls(
-    /^--(?:ui-shadow-panel|ui-backdrop|ui-motion-drawer|ui-motion-page)$/,
+    /^--(?:tw-|ui-shadow-panel|ui-backdrop|ui-motion-drawer|ui-motion-page|ui-action|ui-focus-ring|ui-type-caption|ui-type-fine|ui-letter-spacing|danger|shadow-color|glass-alpha)/,
     (declaration) => {
       declaration.remove()
     },
   )
   stylesheet.walkRules((rule) => {
-    const selectors = rule.selectors.filter((selector) => !deferredSelector.test(selector))
-    if (selectors.length) rule.selectors = selectors
+    const selectors = rule.selectors.filter(
+      (selector) => !deferredSelector.test(selector) && !UNUSED_PREFLIGHT.test(selector.trim()),
+    )
+    if (selectors.length && rule.nodes?.length) rule.selectors = selectors
     else rule.remove()
   })
   stylesheet.walkAtRules('keyframes', (rule) => {
@@ -160,7 +168,7 @@ export function startupPlugin(): Plugin {
     )
     const css =
       `@font-face{font-family:Outfit;src:url(data:font/woff2;base64,${font}) format('woff2');font-style:normal;font-weight:300 500;font-display:block}` +
-      processed.css +
+      firstScreenCss(processed.css) +
       sources.map(firstScreenCss).join('\n') +
       '\n[hidden]{display:none!important}'
     return {

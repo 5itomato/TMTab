@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TMTab",
   "version": "1.2.0",
-  "description": "在风景中开启新一页。搜索、常用网站与个性背景，外观可随 Chrome 同步。",
+  "description": "极简自适应的 Chrome 新标签页，支持居中式与控制台双布局、快捷方式分组、自定义搜索与本地备份。",
   "minimum_chrome_version": "120",
   "chrome_url_overrides": {
     "newtab": "index.html"

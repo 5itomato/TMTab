@@ -1,6 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { Check, ImagePlus, Upload } from 'lucide-react'
-import { Disclosure } from '@/shared/components/Disclosure'
 import { useSettings } from '@/shared/contexts/SettingsContext'
 import { useBackground } from '@/features/background/hooks/useBackground'
 import { DEFAULT_SETTINGS } from '@/shared/constants/defaults'
@@ -51,6 +50,9 @@ export function BackgroundSettings({
   const mode = modeDraft ?? bg.mode
   const { values, preview, clearPreviews } = useNumberPreview<BackgroundNumberField>(onPreview)
   const update = (patch: Partial<BackgroundSettingsType>) => updateSettings({ background: patch })
+  const isDefaultMask =
+    Math.round(bg.maskOpacity * 100) === Math.round(DEFAULT_SETTINGS.background.maskOpacity * 100)
+
   const chooseMode = (next: BackgroundMode) => {
     clearPreviews()
     if (next === 'image' && !bg.assetId) setModeDraft('image')
@@ -78,210 +80,211 @@ export function BackgroundSettings({
   }
 
   return (
-    <div className="control-stack">
-      <div className="segmented background-modes" role="group" aria-label="背景类型">
-        {MODES.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={mode === id}
-            disabled={uploadBusy || removeBusy}
-            onClick={() => chooseMode(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {mode === 'builtin' && (
-        <div className="scene-options" role="group" aria-label="内置风景">
-          {SCENES.map((scene) => (
-            <button
-              key={scene.id}
-              type="button"
-              className="scene-option"
-              aria-pressed={bg.mode === 'builtin' && bg.builtinId === scene.id}
-              onClick={() => {
-                void update({ mode: 'builtin', builtinId: scene.id }).catch(() => undefined)
-              }}
-            >
-              <span className="scene-thumbnail">
-                <img src={`/backgrounds/${scene.id}.webp`} alt="" />
-                {bg.mode === 'builtin' && bg.builtinId === scene.id && (
-                  <span className="scene-check">
-                    <Check size={12} aria-hidden="true" />
-                  </span>
-                )}
-              </span>
-              <span>{scene.name}</span>
-            </button>
-          ))}
-        </div>
-      )}
-      {mode === 'image' && (
-        <div className="upload-controls">
-          <button
-            type="button"
-            className={`background-upload${imageUrl ? ' has-image' : ''}`}
-            onClick={() => fileInput.current?.click()}
-          >
-            {imageUrl && <img src={imageUrl} alt="当前上传的背景" />}
-            <span className="upload-callout">
-              {imageUrl ? (
-                <ImagePlus size={20} aria-hidden="true" />
-              ) : (
-                <Upload size={23} strokeWidth={1.5} aria-hidden="true" />
-              )}
-              <span>
-                {uploadBusy ? '正在处理图片…' : imageUrl ? '更换图片' : '选择一张喜欢的照片'}
-              </span>
-            </span>
-          </button>
-          <input
-            ref={fileInput}
-            type="file"
-            className="sr-only"
-            tabIndex={-1}
-            aria-label="上传背景图片"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => {
-              void upload(event)
-            }}
-          />
-          <p className="setting-hint">JPEG、PNG 或 WebP，最大 10MB。图片保存在这台设备上。</p>
-          {bg.assetId && (
-            <button
-              type="button"
-              className="text-button"
-              disabled={removeBusy}
-              onClick={() => {
-                ++uploadSequence.current
-                setRemoveBusy(true)
-                void clearImage()
-                  .then(() => {
-                    setModeDraft(null)
-                    setUploadError(null)
-                  })
-                  .catch((reason: unknown) =>
-                    setUploadError(reason instanceof Error ? reason.message : '移除失败，请重试'),
-                  )
-                  .finally(() => {
-                    setRemoveBusy(false)
-                    setUploadBusy(false)
-                  })
-              }}
-            >
-              {removeBusy ? '正在移除…' : '移除上传的图片'}
-            </button>
-          )}
-        </div>
-      )}
-      {(uploadError || error) && (
-        <p role="alert" className="form-error">
-          {uploadError || error}
-        </p>
-      )}
-      {mode === 'solid' && (
+    <>
+      <section className="settings-section">
+        <h3>背景来源</h3>
         <div className="control-stack">
-          <div className="color-swatches" role="group" aria-label="推荐纯色">
-            {SOLID_COLORS.map((color) => (
+          <div className="segmented background-modes" role="group" aria-label="背景类型">
+            {MODES.map(({ id, label }) => (
               <button
-                key={color}
+                key={id}
                 type="button"
-                style={{ background: color }}
-                aria-label={`背景颜色 ${color}`}
-                aria-pressed={bg.solidColor === color}
-                onClick={() => {
-                  void update({ solidColor: color }).catch(() => undefined)
-                }}
+                aria-pressed={mode === id}
+                disabled={uploadBusy || removeBusy}
+                onClick={() => chooseMode(id)}
               >
-                {bg.solidColor === color && <Check size={17} aria-hidden="true" />}
+                {label}
               </button>
             ))}
           </div>
-          <label className="color-control">
-            <span>自定义颜色</span>
-            <input
-              type="color"
-              aria-label="自定义背景颜色"
-              value={bg.solidColor}
-              onChange={(event) => {
-                void update({ solidColor: event.target.value }).catch(() => undefined)
-              }}
-            />
-          </label>
-        </div>
-      )}
-      {mode === 'gradient' && (
-        <div className="control-stack">
-          <div className="gradient-presets" role="group" aria-label="推荐渐变">
-            {GRADIENTS.map(([from, to]) => (
-              <button
-                key={from}
-                type="button"
-                aria-label={`从 ${from} 到 ${to} 的渐变`}
-                aria-pressed={bg.gradientFrom === from && bg.gradientTo === to}
-                style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
-                onClick={() => {
-                  void update({ gradientFrom: from, gradientTo: to }).catch(() => undefined)
-                }}
-              />
-            ))}
-          </div>
-          <div className="color-pair">
-            <label className="color-control">
-              <span>起点</span>
-              <input
-                type="color"
-                aria-label="渐变起点颜色"
-                value={bg.gradientFrom}
-                onChange={(event) => {
-                  void update({ gradientFrom: event.target.value }).catch(() => undefined)
-                }}
-              />
-            </label>
-            <label className="color-control">
-              <span>终点</span>
-              <input
-                type="color"
-                aria-label="渐变终点颜色"
-                value={bg.gradientTo}
-                onChange={(event) => {
-                  void update({ gradientTo: event.target.value }).catch(() => undefined)
-                }}
-              />
-            </label>
-          </div>
-          <label className="select-control">
-            <span>渐变方向</span>
-            <select
-              value={bg.gradientDirection}
-              onChange={(event) => {
-                void update({ gradientDirection: Number(event.target.value) }).catch(
-                  () => undefined,
-                )
-              }}
-            >
-              {[45, 90, 135, 180].map((degrees) => (
-                <option key={degrees} value={degrees}>
-                  {degrees}°
-                </option>
+          {mode === 'builtin' && (
+            <div className="scene-options" role="group" aria-label="内置风景">
+              {SCENES.map((scene) => (
+                <button
+                  key={scene.id}
+                  type="button"
+                  className="scene-option"
+                  aria-pressed={bg.mode === 'builtin' && bg.builtinId === scene.id}
+                  onClick={() => {
+                    void update({ mode: 'builtin', builtinId: scene.id }).catch(() => undefined)
+                  }}
+                >
+                  <span className="scene-thumbnail">
+                    <img src={`/backgrounds/${scene.id}.webp`} alt="" />
+                    {bg.mode === 'builtin' && bg.builtinId === scene.id && (
+                      <span className="scene-check">
+                        <Check size={12} aria-hidden="true" />
+                      </span>
+                    )}
+                  </span>
+                  <span>{scene.name}</span>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          )}
+          {mode === 'image' && (
+            <div className="upload-controls">
+              <button
+                type="button"
+                className={`background-upload${imageUrl ? ' has-image' : ''}`}
+                onClick={() => fileInput.current?.click()}
+              >
+                {imageUrl && <img src={imageUrl} alt="当前上传的背景" />}
+                <span className="upload-callout">
+                  {imageUrl ? (
+                    <ImagePlus size={20} aria-hidden="true" />
+                  ) : (
+                    <Upload size={23} strokeWidth={1.5} aria-hidden="true" />
+                  )}
+                  <span>{uploadBusy ? '正在处理图片…' : imageUrl ? '更换图片' : '选择图片'}</span>
+                </span>
+              </button>
+              <input
+                ref={fileInput}
+                type="file"
+                className="sr-only"
+                tabIndex={-1}
+                aria-label="上传背景图片"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(event) => {
+                  void upload(event)
+                }}
+              />
+              <p className="setting-hint">支持 JPEG、PNG、WebP，上限 10 MB，仅保存在本机。</p>
+              {bg.assetId && (
+                <button
+                  type="button"
+                  className="text-button"
+                  disabled={removeBusy}
+                  onClick={() => {
+                    ++uploadSequence.current
+                    setRemoveBusy(true)
+                    void clearImage()
+                      .then(() => {
+                        setModeDraft(null)
+                        setUploadError(null)
+                      })
+                      .catch((reason: unknown) =>
+                        setUploadError(
+                          reason instanceof Error ? reason.message : '移除失败，请重试',
+                        ),
+                      )
+                      .finally(() => {
+                        setRemoveBusy(false)
+                        setUploadBusy(false)
+                      })
+                  }}
+                >
+                  {removeBusy ? '正在移除…' : '移除已上传图片'}
+                </button>
+              )}
+            </div>
+          )}
+          {(uploadError || error) && (
+            <p role="alert" className="form-error">
+              {uploadError || error}
+            </p>
+          )}
+          {mode === 'solid' && (
+            <div className="control-stack">
+              <div className="color-swatches" role="group" aria-label="推荐纯色">
+                {SOLID_COLORS.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    style={{ background: color }}
+                    aria-label={`背景颜色 ${color}`}
+                    aria-pressed={bg.solidColor === color}
+                    onClick={() => {
+                      void update({ solidColor: color }).catch(() => undefined)
+                    }}
+                  >
+                    {bg.solidColor === color && <Check size={17} aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+              <label className="color-control">
+                <span>自定义颜色</span>
+                <input
+                  type="color"
+                  aria-label="自定义背景颜色"
+                  value={bg.solidColor}
+                  onChange={(event) => {
+                    void update({ solidColor: event.target.value }).catch(() => undefined)
+                  }}
+                />
+              </label>
+            </div>
+          )}
+          {mode === 'gradient' && (
+            <div className="control-stack">
+              <div className="gradient-presets" role="group" aria-label="推荐渐变">
+                {GRADIENTS.map(([from, to]) => (
+                  <button
+                    key={from}
+                    type="button"
+                    aria-label={`从 ${from} 到 ${to} 的渐变`}
+                    aria-pressed={bg.gradientFrom === from && bg.gradientTo === to}
+                    style={{ background: `linear-gradient(135deg, ${from}, ${to})` }}
+                    onClick={() => {
+                      void update({ gradientFrom: from, gradientTo: to }).catch(() => undefined)
+                    }}
+                  />
+                ))}
+              </div>
+              <div className="color-pair">
+                <label className="color-control">
+                  <span>起点</span>
+                  <input
+                    type="color"
+                    aria-label="渐变起点颜色"
+                    value={bg.gradientFrom}
+                    onChange={(event) => {
+                      void update({ gradientFrom: event.target.value }).catch(() => undefined)
+                    }}
+                  />
+                </label>
+                <label className="color-control">
+                  <span>终点</span>
+                  <input
+                    type="color"
+                    aria-label="渐变终点颜色"
+                    value={bg.gradientTo}
+                    onChange={(event) => {
+                      void update({ gradientTo: event.target.value }).catch(() => undefined)
+                    }}
+                  />
+                </label>
+              </div>
+              <label className="select-control">
+                <span>渐变方向</span>
+                <select
+                  value={bg.gradientDirection}
+                  onChange={(event) => {
+                    void update({ gradientDirection: Number(event.target.value) }).catch(
+                      () => undefined,
+                    )
+                  }}
+                >
+                  {[45, 90, 135, 180].map((degrees) => (
+                    <option key={degrees} value={degrees}>
+                      {degrees}°
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
         </div>
-      )}
-      <Disclosure
-        title="背景调整"
-        onOpenChange={(expanded) => {
-          if (!expanded) clearPreviews()
-        }}
-      >
+      </section>
+      <section className="settings-section">
+        <h3>画面调整</h3>
         <div key={mode} className="background-adjustments">
           <div>
             <RangeControl
               key={maskResetKey}
-              label="页面遮罩不透明度"
-              displayLabel="页面遮罩"
+              label="背景遮罩透明度"
+              displayLabel="背景遮罩"
               value={bg.maskOpacity * 100}
               previewValue={
                 values?.maskOpacity === undefined ? undefined : values.maskOpacity * 100
@@ -293,22 +296,23 @@ export function BackgroundSettings({
               onPreview={(value) => preview({ maskOpacity: value / 100 })}
               onCommit={(value) => update({ maskOpacity: value / 100 })}
             />
-            <button
-              type="button"
-              className="text-button mask-reset"
-              aria-label="恢复默认页面遮罩"
-              onClick={() => {
-                const maskOpacity = DEFAULT_SETTINGS.background.maskOpacity
-                const release = preview({ maskOpacity })
-                setMaskResetKey((key) => key + 1)
-                void update({ maskOpacity })
-                  .catch(() => undefined)
-                  .finally(release)
-              }}
-            >
-              恢复默认
-            </button>
-            <p className="setting-hint">调低后背景更通透，0% 关闭遮罩。</p>
+            {!isDefaultMask && (
+              <button
+                type="button"
+                className="text-button mask-reset"
+                aria-label="恢复默认背景遮罩"
+                onClick={() => {
+                  const maskOpacity = DEFAULT_SETTINGS.background.maskOpacity
+                  const release = preview({ maskOpacity })
+                  setMaskResetKey((key) => key + 1)
+                  void update({ maskOpacity })
+                    .catch(() => undefined)
+                    .finally(release)
+                }}
+              >
+                恢复默认
+              </button>
+            )}
           </div>
           <RangeControl
             label="亮度"
@@ -335,7 +339,7 @@ export function BackgroundSettings({
             />
           )}
         </div>
-      </Disclosure>
-    </div>
+      </section>
+    </>
   )
 }

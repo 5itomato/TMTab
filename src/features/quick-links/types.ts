@@ -44,6 +44,8 @@ export interface QuickLinkPatch extends Partial<ShortcutAppearance> {
   readonly url?: string
   /** null restores the default icon; undefined keeps the current icon choice. */
   readonly iconFile?: File | null
+  /** Auto-fetched HD brand SVG stored with iconSource: 'auto'; null clears to built-in/text/cache fallback. */
+  readonly autoIconSvg?: string | null
   /** Omitted keeps the latest location; null moves the link to the root grid. */
   readonly containerId?: ContainerId
   /** Used only with containerId to reject a move from a stale edit dialog. */

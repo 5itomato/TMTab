@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { useSettings } from '@/shared/contexts/SettingsContext'
+import { useTheme } from '@/shared/contexts/ThemeContext'
+import { BrandMark } from '@/shared/components/BrandMark'
 import { LayoutModeButton } from '@/shared/components/LayoutModeButton'
 import { SettingsGearButton } from '@/shared/components/SettingsGearButton'
 import { ThemeModeButton } from '@/shared/components/ThemeModeButton'
@@ -11,12 +13,13 @@ import { SearchBar } from '@/features/search'
 import { QuickLinksGrid } from '@/features/quick-links'
 import { WeatherWidgetLoader } from '@/features/weather/components/WeatherWidgetLoader'
 import { SettingsPanel } from '@/features/settings'
-import { appearanceVariables } from '@/shared/constants/appearance'
+import { appearanceVariables, resolveSceneTone } from '@/shared/constants/appearance'
 import { applyStyleVariables } from '@/shared/services/document-appearance'
 import type { BackgroundSettings } from '@/shared/types/settings'
 
 export function App() {
   const { settings, isLoading, error, retry } = useSettings()
+  const { resolved: resolvedTheme } = useTheme()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [backgroundPreview, setBackgroundPreview] = useState<Partial<BackgroundSettings> | null>(
     null,
@@ -25,12 +28,14 @@ export function App() {
 
   useLayoutEffect(() => {
     const root = document.documentElement
+    const activeBackground = {
+      ...settings.background,
+      ...backgroundPreview,
+    }
     root.dataset.layoutMode = settings.layoutMode
+    root.dataset.sceneTone = resolveSceneTone(activeBackground, resolvedTheme)
     const variables = appearanceVariables({
-      background: {
-        ...settings.background,
-        ...backgroundPreview,
-      },
+      background: activeBackground,
       centeredCardOpacity: cardOpacityPreview ?? settings.centeredCardOpacity,
       centeredCardBlur: settings.centeredCardBlur,
     })
@@ -40,6 +45,7 @@ export function App() {
     settings.background,
     settings.centeredCardOpacity,
     settings.centeredCardBlur,
+    resolvedTheme,
     backgroundPreview,
     cardOpacityPreview,
   ])
@@ -59,15 +65,7 @@ export function App() {
       </a>
       <header className="page-header">
         <div className="brand">
-          <picture className="brand-logo">
-            <img
-              src="/assets/tmtab-icon.svg"
-              alt=""
-              decoding="async"
-              fetchPriority="high"
-              draggable={false}
-            />
-          </picture>
+          <BrandMark />
           <span className="brand-name">TMTab</span>
         </div>
         <div className="header-actions">
@@ -147,7 +145,7 @@ export function App() {
         </div>
         {isLoading && (
           <p className="sr-only" role="status">
-            正在读取你的设置
+            正在读取设置
           </p>
         )}
       </main>

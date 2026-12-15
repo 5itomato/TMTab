@@ -177,7 +177,7 @@ export function SearchBar() {
       </div>
       <div className="search-shortcuts" aria-hidden="true">
         <span>
-          <kbd>/</kbd> 快速搜索
+          <kbd>/</kbd> 搜索
         </span>
         <span>
           <kbd>Enter</kbd> 打开

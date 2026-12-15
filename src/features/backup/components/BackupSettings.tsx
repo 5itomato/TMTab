@@ -65,7 +65,7 @@ export function BackupSettings({
       )
       const link = document.createElement('a')
       link.href = url
-      link.download = `tmt-tab-backup-${backup.createdAt.replace(/[:.]/g, '-')}.json`
+      link.download = `tmtab-backup-${backup.createdAt.replace(/[:.]/g, '-')}.json`
       document.body.append(link)
       try {
         link.click()
@@ -77,7 +77,7 @@ export function BackupSettings({
         }, 1_000)
         downloads.current.set(url, timeout)
       }
-      setNotice('备份已生成，下载已开始。')
+      setNotice('已导出备份。')
     } catch (reason) {
       if (isCurrent(request))
         setError(reason instanceof Error ? reason.message : '备份导出失败，请重试。')
@@ -113,7 +113,7 @@ export function BackupSettings({
       if (isCurrent(request)) {
         setSelection(null)
         setConfirmed(false)
-        setNotice('备份已恢复，所有已打开的 TMTab 页面会自动更新。')
+        setNotice('备份已恢复，页面将同步更新。')
       }
     } catch (reason) {
       if (isCurrent(request))
@@ -137,12 +137,7 @@ export function BackupSettings({
   return (
     <section className="settings-section backup-settings" aria-busy={busy}>
       <h3>备份与恢复</h3>
-      <p className="field-hint">
-        导出 JSON 可完整保存快捷方式、文件夹、布局模式、字体、配色与本机图片。
-      </p>
-      <p className="field-hint">
-        更新时将新版覆盖到原目录，再在扩展管理页点击刷新。卸载扩展或更换目录前请先导出；重新安装后，选择备份文件即可恢复。
-      </p>
+      <p className="field-hint">包含快捷方式、分组、布局、配色与本机图片。</p>
       <div className="backup-actions">
         <button
           type="button"
@@ -176,7 +171,7 @@ export function BackupSettings({
           if (file) void readFile(file)
         }}
       />
-      <p className="field-hint">支持 TMTab JSON 备份，文件最大 50 MiB。文件选好后可先检查内容。</p>
+      <p className="field-hint">仅支持 TMTab JSON 备份（≤ 50 MiB）。</p>
 
       {selection && (
         <section className="backup-preview" aria-label="备份预览">
@@ -220,12 +215,7 @@ export function BackupSettings({
               {getCustomSearchHostname(restoredEngine.urlTemplate)}）。搜索时会打开这个网站。
             </p>
           )}
-          <p className="field-hint">
-            天气恢复后保持关闭，需要重新启用。已选城市、单位和更新方式会恢复；不包含天气缓存。
-          </p>
-          <p className="field-hint">
-            恢复会替换当前本机数据，也会更新其他已打开的标签页。建议先导出当前备份。
-          </p>
+          <p className="field-hint">恢复将覆盖当前本机数据，天气默认保持关闭。</p>
           <label className="backup-confirmation">
             <input
               type="checkbox"

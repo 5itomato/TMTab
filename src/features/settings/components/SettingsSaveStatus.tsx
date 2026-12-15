@@ -26,13 +26,13 @@ export function SettingsSaveStatus({
     sync?.getSnapshot ?? unavailableSnapshot,
   )
   const message = error
-    ? '请处理上方提示后重试'
+    ? '保存失败，请重试'
     : isSaving
       ? '正在保存…'
       : snapshot.status === 'retrying'
-        ? '已在本机保存，外观同步稍后重试'
+        ? '已保存至本机，同步稍后重试'
         : snapshot.status === 'pending'
-          ? '已在本机保存，等待同步外观'
+          ? '已保存至本机，等待同步'
           : snapshot.status === 'unavailable'
             ? '设置自动保存在本机'
             : '设置自动保存'

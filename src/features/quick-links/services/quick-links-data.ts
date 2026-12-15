@@ -3,7 +3,7 @@ import { prepareImage } from '@/shared/services/image-processing'
 import { pendingOperations, type LatestOperations } from '@/shared/services/pending-operations'
 import { normalizeLinkTitle, normalizeLinkUrl } from './link-url'
 import { normalizeShortcutAppearance } from './shortcut-appearance'
-import { isSvgIconFile, readSvgIconFile } from './svg-icon'
+import { isSvgIconFile, readSvgIconFile, sanitizeSvgIcon } from './svg-icon'
 import {
   addLinkToContainer,
   createFolderItem,
@@ -67,6 +67,7 @@ export function createQuickLinksService(
       iconFile?: File,
       containerId: ContainerId = null,
       appearance?: Partial<ShortcutAppearance>,
+      autoIconSvg?: string,
     ): Promise<string> {
       const link: QuickLink = {
         ...normalizeShortcutAppearance(appearance),
@@ -84,6 +85,8 @@ export function createQuickLinksService(
         if (iconFile) {
           if (isSvgIconFile(iconFile)) iconSvg = await readSvgIconFile(iconFile)
           else assetId = await repository.assets.put(await transform(iconFile, 'icon'))
+        } else if (autoIconSvg) {
+          iconSvg = sanitizeSvgIcon(autoIconSvg)
         }
         await repository.updateQuickLinks((items) =>
           addLinkToContainer(
@@ -149,7 +152,8 @@ export function createQuickLinksService(
       return { added, duplicates, invalid }
     },
     async updateLink(id: string, patch: QuickLinkPatch): Promise<void> {
-      const isCurrent = patch.iconFile !== undefined ? operations.begin(`icon:${id}`) : () => true
+      const iconMutation = patch.iconFile !== undefined || patch.autoIconSvg !== undefined
+      const isCurrent = iconMutation ? operations.begin(`icon:${id}`) : () => true
       const updates: {
         title?: string
         url?: string
@@ -168,7 +172,7 @@ export function createQuickLinksService(
       if (patch.url !== undefined) updates.url = normalizeLinkUrl(patch.url)
       let assetId: string | undefined
       let oldAssetId: string | undefined
-      let iconChanged = patch.iconFile !== undefined
+      let iconChanged = iconMutation
       let committed = false
       let applied = false
       try {
@@ -186,6 +190,10 @@ export function createQuickLinksService(
         } else if (patch.iconFile === null) {
           updates.iconAssetId = undefined
           updates.iconSvg = undefined
+          updates.iconSource = 'auto'
+        } else if (patch.autoIconSvg !== undefined) {
+          updates.iconAssetId = undefined
+          updates.iconSvg = patch.autoIconSvg ? sanitizeSvgIcon(patch.autoIconSvg) : undefined
           updates.iconSource = 'auto'
         }
         if (!isCurrent()) return

@@ -26,3 +26,19 @@ export function getSiteBrand(hostname: string | undefined): SiteBrand | undefine
     domains.some((domain) => hostname === domain || hostname.endsWith(`.${domain}`)),
   )?.[0]
 }
+
+/** Generate a crisp 1-2 character text mark when no HD brand logo is available. */
+export function getShortcutTextMark(title: string, url = ''): string {
+  const t = title.trim()
+  if (!t)
+    return (
+      getSiteHostname(url)
+        ?.replace(/^www\./, '')[0]
+        ?.toUpperCase() || '链'
+    )
+  const c = Array.from(t)
+  if (!/^[A-Za-z0-9]$/.test(c[0])) return c[0].toUpperCase()
+  const w = t.split(/[\s\-_./]+/).filter(Boolean)
+  if (w.length > 1 && /^[A-Za-z0-9]/.test(w[1])) return (w[0][0] + w[1][0]).toUpperCase()
+  return (c.length === 2 && /^[A-Za-z0-9]{2}$/.test(t) ? t : c[0]).toUpperCase()
+}

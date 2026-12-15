@@ -14,7 +14,7 @@ export function startStartupRecovery(reload = () => window.location.reload()): (
     heading.id = 'startup-recovery-title'
     heading.textContent = '设置读取时间较长'
     const description = document.createElement('p')
-    description.textContent = '正在等待本机数据。你可以继续等待，或重新加载此页。'
+    description.textContent = '正在等待本机数据，可继续等待或重新加载。'
     button = document.createElement('button')
     button.type = 'button'
     button.className = 'button button-primary'

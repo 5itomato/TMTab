@@ -23,16 +23,16 @@ function color(value: unknown, fallback: string): string {
   return typeof value === 'string' && /^#[\da-f]{6}$/i.test(value) ? value : fallback
 }
 
-const LEGACY_DIRECTIONS: Record<string, number> = {
-  'to top': 0,
-  'to top right': 45,
-  'to right': 90,
-  'to bottom right': 135,
-  'to bottom': 180,
-  'to bottom left': 225,
-  'to left': 270,
-  'to top left': 315,
-}
+const LEGACY_DIRECTIONS = [
+  'to top',
+  'to top right',
+  'to right',
+  'to bottom right',
+  'to bottom',
+  'to bottom left',
+  'to left',
+  'to top left',
+]
 
 export function isAssetId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-z0-9_-]{1,180}$/i.test(value)
@@ -42,10 +42,11 @@ export function normalizeBaseSettings(value: unknown): ActiveSettings {
   const settings = asRecord(value)
   const background = asRecord(settings.background)
   const defaults = DEFAULT_SETTINGS.background
-  const direction =
+  const legacyIndex =
     typeof background.gradientDirection === 'string'
-      ? LEGACY_DIRECTIONS[background.gradientDirection]
-      : background.gradientDirection
+      ? LEGACY_DIRECTIONS.indexOf(background.gradientDirection)
+      : -1
+  const direction = legacyIndex >= 0 ? legacyIndex * 45 : background.gradientDirection
   const customSearchEngines = normalizeCustomSearchEngines(settings.customSearchEngines)
   return {
     schemaVersion: 1,
@@ -69,6 +70,10 @@ export function normalizeBaseSettings(value: unknown): ActiveSettings {
     showDate: typeof settings.showDate === 'boolean' ? settings.showDate : true,
     showSearch: typeof settings.showSearch === 'boolean' ? settings.showSearch : true,
     showQuickLinks: typeof settings.showQuickLinks === 'boolean' ? settings.showQuickLinks : true,
+    useBrowserFavicon:
+      typeof settings.useBrowserFavicon === 'boolean'
+        ? settings.useBrowserFavicon
+        : DEFAULT_SETTINGS.useBrowserFavicon,
     clockFormat: choice(settings.clockFormat, ['12h', '24h'], '24h'),
     dateFormat: choice(settings.dateFormat, ['full', 'short', 'iso'], 'full'),
     searchEngine:

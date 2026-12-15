@@ -1,5 +1,4 @@
 import { useSettings } from '@/shared/contexts/SettingsContext'
-import { Disclosure } from '@/shared/components/Disclosure'
 import { SEARCH_ENGINES, getEngine } from '@/features/search/constants'
 import { CustomSearchEngines } from './CustomSearchEngines'
 
@@ -28,18 +27,7 @@ export function SearchSettings() {
           ))}
         </select>
       </label>
-      <Disclosure title="搜索指令">
-        <p className="setting-hint">
-          输入指令、空格和关键词，例如 !gh react。本次搜索不改变默认引擎。
-        </p>
-        <p className="setting-hint">
-          {engines
-            .filter((engine) => engine.shortcut)
-            .map((engine) => `!${engine.shortcut} ${engine.name}`)
-            .join('；')}
-          。
-        </p>
-      </Disclosure>
+      <p className="setting-hint">输入 !指令 加空格和关键词可临时切换引擎，如 !gh react</p>
       <CustomSearchEngines />
     </div>
   )

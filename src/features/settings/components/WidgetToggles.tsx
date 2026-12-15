@@ -29,10 +29,10 @@ export function WidgetToggles({
           {id === 'showWeather' && settings.showWeather && !settings.weather.enabled && (
             <div className="toggle-hint">
               <p className="field-hint" role="status">
-                天气联网尚未启用。选择城市并启用后才会显示。
+                天气尚未启用，请先选择城市并开启
               </p>
               <button type="button" className="text-button" onClick={onConfigureWeather}>
-                前往天气配置
+                前往配置
               </button>
             </div>
           )}

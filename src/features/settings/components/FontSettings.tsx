@@ -115,7 +115,7 @@ function FontChoice({ kind, family, instructionsId, onSave }: FontChoiceProps) {
         }}
       />
       <p id={`${id}-description`} className="font-choice-description">
-        {kind === 'clock' ? '时间与上午、下午标记' : '日期、搜索、快捷方式和设置'}
+        {kind === 'clock' ? '用于时间显示' : '用于界面文字'}
       </p>
       <div
         className={`font-preview-${kind}`}
@@ -176,7 +176,7 @@ export function FontSettings() {
         />
       </div>
       <p id={instructionsId} className="setting-hint font-local-note">
-        用逗号分隔本机字体名称，按 Enter 或移开焦点应用；留空恢复默认。
+        逗号分隔字体名称，按 Enter 保存，留空恢复默认。
       </p>
     </div>
   )

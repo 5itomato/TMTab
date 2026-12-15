@@ -31,13 +31,16 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
+  RefreshCw,
   Trash2,
   UnfoldVertical,
 } from 'lucide-react'
 import { Dialog } from '@/shared/components/Dialog'
+import { useSettings } from '@/shared/contexts/SettingsContext'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { cn } from '@/shared/utils/cn'
 import { useQuickLinks } from '../hooks/useQuickLinks'
+import { fetchBrandLogoSvg } from '../services/brand-logo-service'
 import { findItem, findLinkLocation, getContainerItems } from '../services/link-operations'
 import { SHORTCUT_DRAG_CONFIG } from '../services/drag-config'
 import { containerDropId, draggableId } from '../services/drag-intent'
@@ -104,20 +107,16 @@ interface TileProps {
   ) => void
 }
 
-function TileContent({
-  link,
-  compact,
-}: {
-  readonly link: QuickLink
-  readonly compact?: boolean
-}) {
+function TileContent({ link, compact }: { readonly link: QuickLink; readonly compact?: boolean }) {
   const subtitle = linkSubtitle(link.url)
   const hasTint = Boolean(link.backgroundColor && link.backgroundColor !== 'transparent')
   return (
     <>
       <span
         className={cn('dash-tile-icon', { 'has-tint': hasTint })}
-        style={hasTint ? ({ '--dash-icon-tint': link.backgroundColor } as CSSProperties) : undefined}
+        style={
+          hasTint ? ({ '--dash-icon-tint': link.backgroundColor } as CSSProperties) : undefined
+        }
         aria-hidden="true"
       >
         <SiteMark
@@ -326,7 +325,7 @@ function DashboardGroupCard({
               onClick={() => onAddToFolder(folder.id)}
             >
               <Plus size={15} aria-hidden="true" />
-              <span>添加网站到此分组</span>
+              <span>添加网站</span>
             </button>
           )}
         </div>
@@ -374,7 +373,7 @@ function DashboardRootDropZone({
       })}
       data-container-id="root"
     >
-      {hasFolders && links.length > 0 && <h3 className="dash-subheading">快捷入口</h3>}
+      {hasFolders && links.length > 0 && <h3 className="dash-subheading">网站</h3>}
       {links.length > 0 ? (
         <SortableContext
           id={containerDropId(null)}
@@ -404,6 +403,7 @@ function DashboardRootDropZone({
 
 export function DashboardLinksGrid() {
   const [historyOpen, setHistoryOpen] = useState(false)
+  const { settings } = useSettings()
   const {
     items,
     isLoading,
@@ -444,10 +444,14 @@ export function DashboardLinksGrid() {
   const renderedItems = useMemo<readonly QuickLinkItem[]>(() => {
     const apply = <T extends QuickLinkItem>(item: T): T =>
       item.id === appearancePreview?.id ? { ...item, ...appearancePreview.value } : item
-    return items.map((item): QuickLinkItem =>
-      item.kind === 'folder'
-        ? apply<QuickLinkFolder>({ ...item, children: item.children.map((child) => apply(child)) })
-        : apply(item),
+    return items.map(
+      (item): QuickLinkItem =>
+        item.kind === 'folder'
+          ? apply<QuickLinkFolder>({
+              ...item,
+              children: item.children.map((child) => apply(child)),
+            })
+          : apply(item),
     )
   }, [items, appearancePreview])
 
@@ -471,11 +475,7 @@ export function DashboardLinksGrid() {
     return found?.kind === 'link' ? found : null
   }, [draggingId, renderedItems])
 
-  const openMenu = (
-    item: QuickLinkItem,
-    trigger: HTMLElement,
-    position?: ShortcutMenuPosition,
-  ) => {
+  const openMenu = (item: QuickLinkItem, trigger: HTMLElement, position?: ShortcutMenuPosition) => {
     triggerRef.current = trigger
     const rect = trigger.getBoundingClientRect()
     setContextMenu({
@@ -666,6 +666,35 @@ export function DashboardLinksGrid() {
       })
       if (safeUrl) {
         menuActions.push({
+          id: 'refresh-icon',
+          label: '刷新图标',
+          icon: <RefreshCw size={15} aria-hidden="true" />,
+          disabled: busy,
+          onSelect: () =>
+            selectMenuAction(() => {
+              setActionError(null)
+              setActionMessage('正在刷新图标…')
+              void (async () => {
+                try {
+                  const resolved = await fetchBrandLogoSvg(menuItem.url)
+                  await updateLink(menuItem.id, {
+                    autoIconSvg: resolved.kind === 'svg' ? resolved.dataUri : null,
+                  })
+                  setActionMessage(
+                    resolved.kind === 'none'
+                      ? settings.useBrowserFavicon
+                        ? '未找到品牌 Logo，已使用浏览器缓存图标'
+                        : '未找到品牌 Logo，已使用文本图标'
+                      : '已更新品牌图标',
+                  )
+                } catch (reason) {
+                  setActionError(reason instanceof Error ? reason.message : '刷新图标失败，请重试')
+                  setActionMessage(null)
+                }
+              })()
+            }),
+        })
+        menuActions.push({
           id: 'copy-url',
           label: '复制网址',
           icon: <Copy size={15} aria-hidden="true" />,
@@ -715,6 +744,7 @@ export function DashboardLinksGrid() {
     iconFile?: File | null,
     containerId: ContainerId = null,
     appearance?: ShortcutAppearance,
+    autoIconSvg?: string | null,
   ) => {
     setActionError(null)
     if (form?.link) {
@@ -723,6 +753,7 @@ export function DashboardLinksGrid() {
         ...(title !== form.link.title ? { title } : {}),
         ...(url !== form.link.url ? { url } : {}),
         ...(iconFile !== undefined ? { iconFile } : {}),
+        ...(iconFile === undefined && autoIconSvg !== undefined ? { autoIconSvg } : {}),
         ...(containerId !== form.containerId
           ? { containerId, expectedContainerId: form.containerId }
           : {}),
@@ -730,7 +761,14 @@ export function DashboardLinksGrid() {
       await updateLink(form.link.id, patch)
       setActionMessage(`已保存「${title}」`)
     } else {
-      await addLink(title, url, iconFile ?? undefined, containerId, appearance)
+      await addLink(
+        title,
+        url,
+        iconFile ?? undefined,
+        containerId,
+        appearance,
+        autoIconSvg ?? undefined,
+      )
       setActionMessage(`已添加「${title}」`)
     }
     setAppearancePreview(null)
@@ -785,7 +823,7 @@ export function DashboardLinksGrid() {
         <div className="dash-toolbar-heading">
           <h2>常用网站</h2>
           <span className="dash-stats-pill">
-            {totalLinks} 站点{folders.length > 0 ? ` · ${folders.length} 分组` : ''}
+            {totalLinks} 个网站{folders.length > 0 ? ` · ${folders.length} 个分组` : ''}
           </span>
         </div>
         <div className="dash-toolbar-actions">
@@ -841,10 +879,8 @@ export function DashboardLinksGrid() {
 
       {renderedItems.length === 0 ? (
         <div className="dash-empty-card">
-          <p className="dash-empty-title">把常用网站整理到你的控制台</p>
-          <p className="dash-empty-desc">
-            添加快捷入口，或创建分组卡片来按场景分类管理书签。
-          </p>
+          <p className="dash-empty-title">暂无常用网站</p>
+          <p className="dash-empty-desc">添加网站或新建分组开始使用。</p>
           <div className="dash-empty-actions">
             <button
               type="button"
@@ -853,7 +889,7 @@ export function DashboardLinksGrid() {
               onClick={() => setForm({ containerId: null })}
             >
               <Plus size={16} aria-hidden="true" />
-              添加第一个网站
+              添加网站
             </button>
             <button
               type="button"
@@ -887,7 +923,7 @@ export function DashboardLinksGrid() {
             />
             {folders.length > 0 && (
               <div className="dash-groups-section">
-                {rootLinks.length > 0 && <h3 className="dash-subheading">分组卡片</h3>}
+                {rootLinks.length > 0 && <h3 className="dash-subheading">分组</h3>}
                 <div className="dash-groups-grid">
                   {folders.map((folder) => (
                     <DashboardGroupCard
@@ -984,10 +1020,10 @@ export function DashboardLinksGrid() {
           <div className="dialog-content">
             <p className="dialog-copy">
               {deleteItem.kind === 'link'
-                ? `从常用网站中移除「${deleteItem.title}」？`
+                ? `确认从常用网站中移除「${deleteItem.title}」？`
                 : deleteItem.children.length
-                  ? `解散「${deleteItem.title}」并将其中 ${deleteItem.children.length} 个网站移回快捷入口？`
-                  : `删除空分组「${deleteItem.title}」？`}
+                  ? `解散「${deleteItem.title}」后，其中的 ${deleteItem.children.length} 个网站将移回主页。`
+                  : `确认删除空分组「${deleteItem.title}」？`}
             </p>
             {deleteError && (
               <p className="form-error" role="alert">

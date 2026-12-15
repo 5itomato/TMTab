@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
-import { HardDrive, Monitor, Palette } from 'lucide-react'
+import { HardDrive, Image, Palette, SlidersHorizontal } from 'lucide-react'
 import { Dialog } from '@/shared/components/Dialog'
 import { Disclosure } from '@/shared/components/Disclosure'
 import { useSettings } from '@/shared/contexts/SettingsContext'
 import { LayoutModeSettings } from './LayoutModeSettings'
+import { CardMaterialSettings } from './CardMaterialSettings'
 import { ThemeSelector } from './ThemeSelector'
 import { ColorSchemeSettings } from './ColorSchemeSettings'
 import { BackgroundSettings } from './BackgroundSettings'
-import { WidgetToggles } from './WidgetToggles'
-import { ClockSettings } from './ClockSettings'
-import { SearchSettings } from './SearchSettings'
 import { FontSettings } from './FontSettings'
+import { WidgetToggles } from './WidgetToggles'
+import { ShortcutIconSettings } from './ShortcutIconSettings'
+import { SearchSettings } from './SearchSettings'
+import { ClockSettings } from './ClockSettings'
 import { SettingsSaveStatus } from './SettingsSaveStatus'
 import { WeatherSettingsLoader } from '@/features/weather/components/WeatherSettingsLoader'
 import { BackupSettings } from '@/features/backup/components/BackupSettings'
@@ -26,14 +28,10 @@ export interface SettingsPanelProps {
 }
 
 const TABS = [
-  { id: 'appearance', label: '外观', Icon: Palette, description: '选择布局、明暗与精选配色。' },
-  {
-    id: 'display',
-    label: '显示',
-    Icon: Monitor,
-    description: '控制页面模块、天气、搜索引擎与时间格式。',
-  },
-  { id: 'data', label: '数据', Icon: HardDrive, description: '备份恢复设置，或从书签导入网站。' },
+  { id: 'appearance', label: '外观', Icon: Palette },
+  { id: 'background', label: '背景', Icon: Image },
+  { id: 'features', label: '功能', Icon: SlidersHorizontal },
+  { id: 'data', label: '数据', Icon: HardDrive },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -128,10 +126,6 @@ export function SettingsPanel({
           aria-labelledby={'settings-tab-' + activeTab}
           tabIndex={0}
         >
-          <div className="settings-page-heading">
-            <h3>{TABS.find((tab) => tab.id === activeTab)?.label}</h3>
-            <p>{TABS.find((tab) => tab.id === activeTab)?.description}</p>
-          </div>
           {error && (
             <div className="form-error" role="alert">
               {error}
@@ -150,19 +144,18 @@ export function SettingsPanel({
             <>
               <section className="settings-section">
                 <h3>布局模式</h3>
-                <LayoutModeSettings onOpacityPreview={onCardOpacityPreview} />
+                <LayoutModeSettings />
               </section>
               <section className="settings-section">
-                <h3>明暗模式</h3>
-                <ThemeSelector />
+                <h3>卡片表面</h3>
+                <CardMaterialSettings onOpacityPreview={onCardOpacityPreview} />
               </section>
               <section className="settings-section">
-                <h3>精选配色</h3>
-                <ColorSchemeSettings />
-              </section>
-              <section className="settings-section">
-                <h3>背景</h3>
-                <BackgroundSettings onPreview={onBackgroundPreview} />
+                <h3>主题与配色</h3>
+                <div className="control-stack">
+                  <ThemeSelector />
+                  <ColorSchemeSettings />
+                </div>
               </section>
               <section className="settings-section">
                 <Disclosure title="字体">
@@ -171,10 +164,11 @@ export function SettingsPanel({
               </section>
             </>
           )}
-          {activeTab === 'display' && (
+          {activeTab === 'background' && <BackgroundSettings onPreview={onBackgroundPreview} />}
+          {activeTab === 'features' && (
             <>
               <section className="settings-section">
-                <h3>页面内容</h3>
+                <h3>页面模块</h3>
                 <WidgetToggles
                   onConfigureWeather={() => {
                     setWeatherOpen(true)
@@ -182,22 +176,27 @@ export function SettingsPanel({
                   }}
                 />
               </section>
+              <section className="settings-section">
+                <h3>快捷方式</h3>
+                <ShortcutIconSettings />
+              </section>
+              <section className="settings-section">
+                <h3>搜索</h3>
+                <SearchSettings />
+              </section>
               <section className="settings-section" ref={weatherAnchor}>
                 <Disclosure
-                  title="天气配置"
+                  title="天气"
                   description={
                     settings.weather.enabled && settings.weather.city
                       ? settings.weather.city.name
-                      : '默认关闭'
+                      : '未启用'
                   }
                   open={weatherOpen}
                   onOpenChange={setWeatherOpen}
                 >
                   {weatherOpen && <WeatherSettingsLoader />}
                 </Disclosure>
-              </section>
-              <section className="settings-section">
-                <SearchSettings />
               </section>
               <section className="settings-section">
                 <h3>时间与日期</h3>

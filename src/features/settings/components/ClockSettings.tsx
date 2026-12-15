@@ -32,9 +32,9 @@ export function ClockSettings() {
       </fieldset>
       <fieldset className="setting-fieldset">
         <legend>日期格式</legend>
-        <div className="choice-list">
+        <div className="date-format-grid" role="radiogroup" aria-label="日期格式">
           {DATE_FORMATS.map(({ id, label }) => (
-            <label key={id} className="choice-row">
+            <label key={id} className="choice-row date-format-option">
               <span>
                 <span>{label}</span>
                 <span className="choice-detail">{formatDate(today, id)}</span>
@@ -52,7 +52,6 @@ export function ClockSettings() {
           ))}
         </div>
       </fieldset>
-      <p className="setting-hint">时间和日期跟随这台设备的本地时区。</p>
     </div>
   )
 }

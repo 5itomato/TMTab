@@ -137,7 +137,7 @@ export function BookmarkImportDialog({ onClose }: { readonly onClose: () => void
     <Dialog
       open
       title="从浏览器书签导入"
-      description="只读取一次书签树并创建快捷方式副本，不修改或删除浏览器原始书签。"
+      description="仅创建快捷方式副本，不修改或删除原书签。"
       className="bookmark-import-dialog"
       onClose={close}
     >
@@ -235,9 +235,7 @@ export function BookmarkImportDialog({ onClose }: { readonly onClose: () => void
                   </option>
                 ))}
               </select>
-              <p className="field-hint">
-                嵌套书签路径只用于识别来源；导入后统一放入主页或一个现有文件夹。
-              </p>
+              <p className="field-hint">嵌套路径仅作来源标识，统一导入所选位置。</p>
             </div>
             {importable.length === 0 && (
               <p className="bookmark-import-hint" role="status">

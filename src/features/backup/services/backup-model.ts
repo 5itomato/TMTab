@@ -103,6 +103,7 @@ export function validateBackupSettings(value: unknown): Settings {
       'showDate',
       'showSearch',
       'showQuickLinks',
+      'useBrowserFavicon',
       'showWeather',
       'weather',
       'clockFormat',
@@ -127,10 +128,13 @@ export function validateBackupSettings(value: unknown): Settings {
   if (settings.centeredCardOpacity !== undefined) {
     numbers(settings, ['centeredCardOpacity'])
     const opacity = settings.centeredCardOpacity as number
-    if (opacity < 0 || opacity > 1) throw new Error('备份中的居中主卡片透明度无效。')
+    if (opacity < 0 || opacity > 1) throw new Error('备份中的卡片背景透明度无效。')
   }
   if (settings.centeredCardBlur !== undefined && typeof settings.centeredCardBlur !== 'boolean') {
     throw new Error('备份中的毛玻璃效果设置无效。')
+  }
+  if (settings.useBrowserFavicon !== undefined && typeof settings.useBrowserFavicon !== 'boolean') {
+    throw new Error('备份中的浏览器缓存图标设置无效。')
   }
   for (const name of ['showClock', 'showDate', 'showSearch', 'showQuickLinks']) {
     if (typeof settings[name] !== 'boolean') throw new Error('备份缺少完整的组件显示设置。')

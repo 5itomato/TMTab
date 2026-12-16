@@ -1,7 +1,7 @@
 {
-  "name": "tmt_tab",
+  "name": "tmtab",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --mode web --host 127.0.0.1",
@@ -9,6 +9,8 @@
     "typecheck": "tsc -b",
     "build": "tsc -b && vite build",
     "lint": "eslint . --max-warnings 0",
+    "check:package": "node scripts/check-package.mjs",
+    "package": "tsc -b && vite build && node scripts/package.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {

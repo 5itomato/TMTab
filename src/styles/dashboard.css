@@ -92,7 +92,7 @@
   color: var(--muted);
   letter-spacing: 0.015em;
 }
-[data-layout-mode='dashboard'] [data-startup-widget='search'] {
+[data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='search'] {
   order: 2;
   display: flex;
   flex-direction: column;
@@ -137,7 +137,7 @@
   padding-inline: 4px;
   gap: 14px;
 }
-[data-layout-mode='dashboard'] [data-startup-widget='weather'] {
+[data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='weather'] {
   order: 3;
   display: flex;
   align-items: center;
@@ -464,6 +464,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  min-height: 32px;
 }
 .dash-group-dot {
   flex: 0 0 8px;
@@ -631,11 +632,11 @@
     order: 1;
     flex: 1 1 180px;
   }
-  [data-layout-mode='dashboard'] [data-startup-widget='weather'] {
+  [data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='weather'] {
     order: 2;
     flex: 1 1 200px;
   }
-  [data-layout-mode='dashboard'] [data-startup-widget='search'] {
+  [data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='search'] {
     order: 3;
     flex: 1 1 100%;
   }
@@ -656,7 +657,7 @@
     min-width: 0;
     padding: 12px 14px;
   }
-  [data-layout-mode='dashboard'] [data-startup-widget='search'] {
+  [data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='search'] {
     padding: 10px 12px;
   }
   [data-layout-mode='dashboard'] .search-shortcuts {
@@ -682,7 +683,7 @@
   [data-layout-mode='dashboard'] .hero-time-group .clock {
     font-size: 28px;
   }
-  [data-layout-mode='dashboard'] [data-startup-widget='search'] {
+  [data-layout-mode='dashboard'] .workspace-widget[data-startup-widget='search'] {
     padding: 8px 12px;
   }
   [data-layout-mode='dashboard'] .search-surface {

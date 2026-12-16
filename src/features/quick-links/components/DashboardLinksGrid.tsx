@@ -64,7 +64,6 @@ import type {
   QuickLinkPatch,
   ShortcutAppearance,
 } from '../types'
-import '@/styles/dashboard.css'
 
 const HistoryPanel = lazy(() => import('@/features/history/components/HistoryPanel'))
 

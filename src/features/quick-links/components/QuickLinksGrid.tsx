@@ -61,7 +61,6 @@ import type {
   QuickLinkPatch,
   ShortcutAppearance,
 } from '../types'
-import '@/styles/quick-links.css'
 
 type DragController = ReturnType<typeof useShortcutDrag>
 const HistoryPanel = lazy(() => import('@/features/history/components/HistoryPanel'))

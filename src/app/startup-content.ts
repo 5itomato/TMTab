@@ -113,6 +113,7 @@ if (engineName) engineName.textContent = engine.name
 const links = query('.quick-links')
 const useBrowserFavicon = settings?.useBrowserFavicon ?? false
 if (links) {
+  links.classList.toggle('dashboard-links', layoutMode === 'dashboard')
   if (cachedLinks) {
     links.innerHTML = renderStartupLinks(cachedLinks, true, layoutMode, useBrowserFavicon)
   } else if (layoutMode === 'dashboard') {

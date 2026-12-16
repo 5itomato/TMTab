@@ -21,7 +21,6 @@ import {
   installShortcutInteraction,
   isShortcutKeyboardInput,
 } from '../services/shortcut-interaction'
-import '@/styles/quick-links.css'
 
 type Grid = (typeof import('./QuickLinksGrid'))['QuickLinksGrid']
 type DashboardGrid = (typeof import('./DashboardLinksGrid'))['DashboardLinksGrid']

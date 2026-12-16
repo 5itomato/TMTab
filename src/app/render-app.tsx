@@ -6,12 +6,13 @@ import { settingsResource } from '@/shared/services/app-data'
 import { cacheStartupSettings } from '@/shared/services/startup-appearance'
 import { App } from './App'
 import '@/styles/globals.css'
+import '@/styles/quick-links.css'
 import '@/styles/tokens.css'
 import '@/styles/home.css'
 import '@/styles/dashboard.css'
+import '@/features/workspace/workspace.css'
 import '@/styles/controls.css'
 import '@/styles/animations.css'
-import '@/features/workspace/workspace.css'
 
 export function startApp(container: HTMLElement) {
   // Subscribe before reading so another tab's changes cannot race initialization.

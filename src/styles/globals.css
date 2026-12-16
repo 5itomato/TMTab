@@ -120,6 +120,15 @@
   font-family: monospace;
 }
 
+html[data-startup='loading'] *,
+html[data-startup='loading'] *::before,
+html[data-startup='loading'] *::after,
+html[data-startup-settling='true'] *,
+html[data-startup-settling='true'] *::before,
+html[data-startup-settling='true'] *::after {
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

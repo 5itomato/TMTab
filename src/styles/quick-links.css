@@ -43,33 +43,11 @@
   flex-shrink: 0;
   min-width: 44px;
   min-height: 44px;
-  padding: 10px 12px;
   gap: 6px;
-  border-radius: var(--ui-radius-pill);
-  color: var(--accent);
-  font-size: 14px;
-  line-height: 1.43;
   white-space: nowrap;
   transition:
     background-color 160ms ease,
     transform 160ms ease;
-}
-.quick-links .empty-links {
-  gap: 12px;
-  padding: 20px;
-  border: 1px solid var(--ui-border);
-  border-radius: var(--ui-radius-lg);
-  background: var(--ui-surface-soft);
-  color: var(--control-ink);
-  font-size: 17px;
-  line-height: 1.47;
-  text-align: left;
-}
-.quick-links .empty-link-action {
-  margin-left: 32px;
-  color: var(--accent);
-  font-size: 14px;
-  line-height: 1.43;
 }
 .shortcut-stage {
   position: relative;

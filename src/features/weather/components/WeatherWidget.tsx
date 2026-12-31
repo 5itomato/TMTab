@@ -44,11 +44,7 @@ function WeatherIcon({
   if (code === 45 || code === 48) return <CloudFog {...props} />
   if (code !== null && code !== undefined && [51, 53, 55, 56, 57].includes(code))
     return <CloudDrizzle {...props} />
-  if (
-    code !== null &&
-    code !== undefined &&
-    [61, 63, 65, 66, 67, 80, 81, 82].includes(code)
-  )
+  if (code !== null && code !== undefined && [61, 63, 65, 66, 67, 80, 81, 82].includes(code))
     return <CloudRain {...props} />
   if (code !== null && code !== undefined && [71, 73, 75, 77, 85, 86].includes(code))
     return <CloudSnow {...props} />
@@ -194,23 +190,25 @@ export function WeatherWidget() {
           setPopoverOpen((current) => !current)
         }}
       >
-        <WeatherIcon code={data?.code} isDay={data?.isDay} />
-        {data && <strong className="weather-temp">{temperature(data.temperature)}</strong>}
-        <span className="weather-condition">
-          {data
-            ? weatherDescription(data.code)
-            : weather.loading
-              ? '正在获取天气…'
-              : weather.error
-                ? errors[weather.error]
-                : '尚未获取天气'}
+        <span className="weather-summary">
+          <WeatherIcon code={data?.code} isDay={data?.isDay} />
+          {data && <strong className="weather-temp">{temperature(data.temperature)}</strong>}
+          <span className="weather-condition">
+            {data
+              ? weatherDescription(data.code)
+              : weather.loading
+                ? '正在获取天气…'
+                : weather.error
+                  ? errors[weather.error]
+                  : '尚未获取天气'}
+          </span>
+          {settings.weather.city?.name && (
+            <span className="weather-city">{settings.weather.city.name}</span>
+          )}
+          {data && (
+            <span className="weather-feels">体感 {temperature(data.apparentTemperature)}</span>
+          )}
         </span>
-        {settings.weather.city?.name && (
-          <span className="weather-city">{settings.weather.city.name}</span>
-        )}
-        {data && (
-          <span className="weather-feels">体感 {temperature(data.apparentTemperature)}</span>
-        )}
         <button
           type="button"
           className={`weather-refresh${data ? ' is-compact' : ''}`}
